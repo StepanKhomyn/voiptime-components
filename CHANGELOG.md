@@ -1,3 +1,10 @@
+## [1.27.10](https://github.com/StepanKhomyn/voiptime-components/compare/v1.27.9...v1.27.10) (2026-12-01)
+
+
+### Bug Fixes
+
+* update extension audio export ([581d9a7](https://github.com/StepanKhomyn/voiptime-components/commit/581d9a7e72560742e405c1c1ae7a9e00c6a99302))
+
 ## [1.27.9](https://github.com/StepanKhomyn/voiptime-components/compare/v1.27.8...v1.27.9) (2026-11-27)
 
 
