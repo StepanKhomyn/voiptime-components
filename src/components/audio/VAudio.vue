@@ -347,36 +347,98 @@
     wavesurfer.value?.setPlaybackRate(activeSpeed.value);
   };
 
-  const downloadURI = (uri: string, name: string): void => {
-    const isBase64 = uri.startsWith('data:');
+  const AUDIO_MIME_EXTENSIONS: Record<string, string> = {
+    'audio/mpeg': 'mp3',
+    'audio/mp3': 'mp3',
+    'audio/wav': 'wav',
+    'audio/wave': 'wav',
+    'audio/x-wav': 'wav',
+    'audio/vnd.wave': 'wav',
+    'audio/ogg': 'ogg',
+    'audio/opus': 'opus',
+    'audio/webm': 'webm',
+    'audio/aac': 'aac',
+    'audio/x-aac': 'aac',
+    'audio/mp4': 'm4a',
+    'audio/x-m4a': 'm4a',
+    'audio/flac': 'flac',
+    'audio/x-flac': 'flac',
+    'audio/gsm': 'gsm',
+    'audio/x-gsm': 'gsm',
+  };
+  const DEFAULT_AUDIO_EXTENSION = 'wav';
+  const DEFAULT_FILE_NAME = 'record';
 
-    if (isBase64) {
-      const link = document.createElement('a');
-      link.href = uri;
-      link.download = name;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } else {
-      fetch(uri)
-        .then(response => response.blob())
-        .then(blob => {
-          const link = document.createElement('a');
-          link.href = URL.createObjectURL(blob);
-          link.download = name;
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-        })
-        .catch(console.error);
+  const hasExtension = (name: string): boolean => /\.[a-z0-9]{2,5}$/i.test(name);
+
+  const extensionFromMime = (mime?: string | null): string => {
+    const type = (mime || '').split(';')[0].trim().toLowerCase();
+    return AUDIO_MIME_EXTENSIONS[type] || DEFAULT_AUDIO_EXTENSION;
+  };
+
+  const ensureExtension = (name: string, mime?: string | null): string => {
+    const base = name || DEFAULT_FILE_NAME;
+    return hasExtension(base) ? base : `${base}.${extensionFromMime(mime)}`;
+  };
+
+  const fileNameFromContentDisposition = (header: string | null): string => {
+    if (!header) return '';
+    const utf8 = header.match(/filename\*\s*=\s*(?:UTF-8'')?([^;]+)/i);
+    if (utf8) {
+      try {
+        return decodeURIComponent(utf8[1].trim().replace(/^"|"$/g, ''));
+      } catch {
+        /* ignore */
+      }
     }
+    const plain = header.match(/filename\s*=\s*("?)([^";]+)\1/i);
+    return plain ? plain[2].trim() : '';
+  };
+
+  const fileNameFromUrl = (url: string): string => {
+    if (url.startsWith('data:') || url.startsWith('blob:')) return '';
+    const path = url.split(/[?#]/)[0];
+    const name = path.substring(path.lastIndexOf('/') + 1);
+    try {
+      return decodeURIComponent(name);
+    } catch {
+      return name;
+    }
+  };
+
+  const triggerDownload = (href: string, name: string): void => {
+    const link = document.createElement('a');
+    link.href = href;
+    link.download = name;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const downloadURI = (uri: string): void => {
+    const urlName = fileNameFromUrl(uri);
+
+    if (uri.startsWith('data:')) {
+      const mime = uri.substring(5, uri.indexOf(';') === -1 ? uri.indexOf(',') : uri.indexOf(';'));
+      triggerDownload(uri, ensureExtension(urlName, mime));
+      return;
+    }
+
+    fetch(uri)
+      .then(async response => {
+        const blob = await response.blob();
+        const headerName = fileNameFromContentDisposition(response.headers.get('Content-Disposition'));
+        const name = ensureExtension(headerName || urlName, blob.type || response.headers.get('Content-Type'));
+        const objectUrl = URL.createObjectURL(blob);
+        triggerDownload(objectUrl, name);
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
+      })
+      .catch(console.error);
   };
 
   const downloadRecord = () => {
     if (props.disabled || !props.recordUrl) return;
-    const qi = props.recordUrl.indexOf('?');
-    const fileName = props.recordUrl.substring(props.recordUrl.lastIndexOf('/') + 1, qi === -1 ? undefined : qi);
-    downloadURI(props.recordUrl, fileName);
+    downloadURI(props.recordUrl);
   };
 
   onMounted(() => nextTick(initWaveSurfer));
