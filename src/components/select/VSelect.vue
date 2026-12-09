@@ -1268,6 +1268,11 @@
             />
           </div>
 
+          <!-- Додатковий блок під пошуком (напр. вибір полів пошуку в AsyncSelect) -->
+          <div v-if="$slots['dropdown-header']" class="vt-select-dropdown__header">
+            <slot name="dropdown-header" />
+          </div>
+
           <div v-if="multiple && selectAll" class="vt-select-dropdown__all">
             <VCheckbox
               :checked="isAllSelected"

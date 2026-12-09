@@ -466,6 +466,12 @@
     }
   }
 
+  &__header {
+    flex-shrink: 0;
+    padding: var(--vt-padding-sm) var(--vt-padding-base);
+    border-bottom: 1px solid var(--color-gray-5);
+  }
+
   &__all {
     flex-shrink: 0;
     display: flex;
