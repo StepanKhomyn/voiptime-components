@@ -1,3 +1,10 @@
+## [1.27.11](https://github.com/StepanKhomyn/voiptime-components/compare/v1.27.10...v1.27.11) (2026-12-09)
+
+
+### Bug Fixes
+
+* Розширено компонету v-select для конструктору фільтра пошуку ([5e0971f](https://github.com/StepanKhomyn/voiptime-components/commit/5e0971f03b95a2a40df6a62caed77e7c74fe0c70))
+
 ## [1.27.10](https://github.com/StepanKhomyn/voiptime-components/compare/v1.27.9...v1.27.10) (2026-12-01)
 
 
