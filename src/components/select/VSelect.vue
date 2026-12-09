@@ -1255,13 +1255,17 @@
           @click.stop
           @mousedown="handleDropdownMouseDown"
         >
-          <div v-if="filterable" class="vt-select-dropdown__search">
+          <div
+            v-if="filterable"
+            :class="{ 'vt-select-dropdown__search--with-header': !!$slots['dropdown-header'] }"
+            class="vt-select-dropdown__search"
+          >
             <VInput
               ref="filterInputRef"
               v-model="state.filterQuery.value"
               :placeholder="filterPlaceholderText"
               clearable
-              suffix-icon="input_search"
+              prefix-icon="input_search"
               type="text"
               @clear="handleFilterClear"
               @input="handleFilterInput"
