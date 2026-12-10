@@ -1,3 +1,10 @@
+## [1.27.12](https://github.com/StepanKhomyn/voiptime-components/compare/v1.27.11...v1.27.12) (2026-12-10)
+
+
+### Bug Fixes
+
+* Правки по стилях селекту ([6ed5243](https://github.com/StepanKhomyn/voiptime-components/commit/6ed52432ec0ce0464d2fd8080d7f7a82043debda))
+
 ## [1.27.11](https://github.com/StepanKhomyn/voiptime-components/compare/v1.27.10...v1.27.11) (2026-12-09)
 
 
