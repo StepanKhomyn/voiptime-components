@@ -1,3 +1,10 @@
+## [1.27.14](https://github.com/StepanKhomyn/voiptime-components/compare/v1.27.13...v1.27.14) (2026-12-11)
+
+
+### Bug Fixes
+
+* Правки по стилях датапікера, інпута та селекта (зроблено одинакові відступи та положення іконок) ([8be16a1](https://github.com/StepanKhomyn/voiptime-components/commit/8be16a10d238175783c309dd7b61f102d2a8f0a8))
+
 ## [1.27.13](https://github.com/StepanKhomyn/voiptime-components/compare/v1.27.12...v1.27.13) (2026-12-11)
 
 
