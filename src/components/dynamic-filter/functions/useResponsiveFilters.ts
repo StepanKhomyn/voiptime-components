@@ -33,7 +33,7 @@ export function useResponsiveFilters(
 ) {
   const {
     debug = false,
-    minFilterWidth = 150,
+    minFilterWidth = 200,
     reserve = 8,
     triggerFallbackWidth = 140,
     compactTriggerFallbackWidth = 32,
@@ -90,8 +90,7 @@ export function useResponsiveFilters(
     if (!header) return;
 
     const headerStyle = getComputedStyle(header);
-    const headerContentWidth =
-      header.clientWidth - px(headerStyle.paddingLeft) - px(headerStyle.paddingRight);
+    const headerContentWidth = header.clientWidth - px(headerStyle.paddingLeft) - px(headerStyle.paddingRight);
 
     if (headerContentWidth <= 0) {
       log('skip: header has zero width (hidden?)');
@@ -204,9 +203,7 @@ export function useResponsiveFilters(
     observedMeasureItems = [];
     const root = measurementContainerRef.value;
     if (!root) return;
-    observedMeasureItems = Array.from(
-      root.querySelectorAll<HTMLElement>('.vt-page__card-filter__measure-element')
-    );
+    observedMeasureItems = Array.from(root.querySelectorAll<HTMLElement>('.vt-page__card-filter__measure-element'));
     observedMeasureItems.forEach(i => ro!.observe(i));
   }
 
