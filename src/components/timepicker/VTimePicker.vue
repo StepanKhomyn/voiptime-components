@@ -914,7 +914,7 @@
           <button
             v-if="showClearButton"
             :disabled="props.disabled"
-            class="vt-input__clear-btn"
+            class="vt-timepicker__clear"
             type="button"
             @click.stop="handleClear"
           >
