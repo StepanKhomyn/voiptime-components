@@ -1,3 +1,10 @@
+## [1.27.13](https://github.com/StepanKhomyn/voiptime-components/compare/v1.27.12...v1.27.13) (2026-12-11)
+
+
+### Bug Fixes
+
+* VOIP-4854. Збільшено ширину інпутів в фільтрах до 200 px ([4d8493c](https://github.com/StepanKhomyn/voiptime-components/commit/4d8493c90e9cf74257f3b92a90bf1946ec1b6dfc))
+
 ## [1.27.12](https://github.com/StepanKhomyn/voiptime-components/compare/v1.27.11...v1.27.12) (2026-12-10)
 
 
