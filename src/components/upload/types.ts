@@ -1,3 +1,4 @@
+import type { IconName } from '@/components/icon/icons';
 import ParserWorker from '@/components/upload/parser.worker?worker&inline';
 
 // types.ts
@@ -37,6 +38,9 @@ export interface VUploadProps {
   disabled?: boolean;
   placeholder?: string;
   tip?: string;
+  // Текст та іконка кнопки для type="button"
+  buttonText?: string;
+  buttonIcon?: IconName;
   parseFiles?: boolean;
   returnData?: boolean;
 }

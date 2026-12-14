@@ -19,6 +19,8 @@
     // Видаляємо дефолтні значення для текстових props
     placeholder: undefined,
     tip: undefined,
+    buttonText: undefined,
+    buttonIcon: 'files_upload_cloud',
     returnData: false,
     parseFiles: false,
   });
@@ -43,6 +45,7 @@
 
   // Computed для локалізованих текстів
   const placeholderText = computed(() => props.placeholder ?? t(LOCALE_KEYS.UPLOAD_PLACEHOLDER));
+  const buttonLabel = computed(() => props.buttonText ?? t(LOCALE_KEYS.UPLOAD_BUTTON_TEXT));
 
   const tipText = computed(() => {
     if (props.tip) return props.tip;
@@ -366,11 +369,11 @@
       <VButton
         v-else
         :disabled="isDisabled || !canAddMoreFiles"
-        icon="files_upload_cloud"
+        :icon="buttonIcon"
         type="primary"
         @click="openFileDialog"
       >
-        {{ t(LOCALE_KEYS.UPLOAD_BUTTON_TEXT) }}
+        {{ buttonLabel }}
       </VButton>
     </template>
 
