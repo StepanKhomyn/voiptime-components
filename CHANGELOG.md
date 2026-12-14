@@ -1,3 +1,10 @@
+## [1.27.16](https://github.com/StepanKhomyn/voiptime-components/compare/v1.27.15...v1.27.16) (2026-12-14)
+
+
+### Bug Fixes
+
+* Правки від Юлі ([65490e4](https://github.com/StepanKhomyn/voiptime-components/commit/65490e4ae6a8d124d0c97b5e446ddff06a2b2a26))
+
 ## [1.27.15](https://github.com/StepanKhomyn/voiptime-components/compare/v1.27.14...v1.27.15) (2026-12-14)
 
 
