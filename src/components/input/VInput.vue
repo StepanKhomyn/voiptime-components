@@ -20,6 +20,7 @@
     rows: 3,
     resize: 'vertical',
     autosize: false,
+    autoGrow: false,
     validateOnInput: true,
     validateOnBlur: true,
   });
@@ -193,7 +194,10 @@
   };
 
   // Обчислювані властивості
-  const isTextarea = computed(() => props.type === 'textarea');
+  const isAutoGrow = computed(() => !!props.autoGrow && (props.type === 'text' || props.type === 'textarea'));
+  const isTextarea = computed(() => props.type === 'textarea' || isAutoGrow.value);
+  // autoGrow для type="text" — без переносів рядків
+  const isSingleLineAutoGrow = computed(() => isAutoGrow.value && props.type === 'text');
 
   // Автоматичні іконки для типів полів
   const getAutomaticPrefixIcon = computed(() => {
@@ -327,6 +331,7 @@
       'vt-input--disabled': props.disabled,
       'vt-input--focused': isFocused.value,
       'vt-input--textarea': isTextarea.value,
+      'vt-input--auto-grow': isAutoGrow.value,
       'vt-input--has-prefix': hasPrefix.value,
       'vt-input--has-suffix': hasSuffix.value,
       'vt-input--invalid': !isValid.value,
@@ -354,6 +359,7 @@
 
   // Визначаємо стиль resize для textarea
   const textareaResize = computed(() => {
+    if (isAutoGrow.value) return props.resize;
     // Якщо autosize включений і є maxRows, відключаємо ручний resize
     if (props.autosize && typeof props.autosize === 'object' && props.autosize.maxRows) {
       return 'none';
@@ -366,6 +372,12 @@
   const handleInput = (event: Event) => {
     const target = event.target as HTMLInputElement | HTMLTextAreaElement;
     let value: string | number = target.value;
+
+    // Для однорядкового autoGrow прибираємо переноси рядків (наприклад, із вставленого тексту)
+    if (isSingleLineAutoGrow.value && /[\r\n]/.test(value)) {
+      value = value.replace(/\r?\n/g, ' ');
+      target.value = value;
+    }
 
     // Конвертація для number типу
     if (props.type === 'number' && value !== '') {
@@ -387,6 +399,17 @@
     if (isTextarea.value && props.autosize && !isResizing.value) {
       nextTick(() => calculateTextareaHeight());
     }
+
+    if (isAutoGrow.value) {
+      nextTick(calculateAutoGrowHeight);
+    }
+  };
+
+  const handleTextareaKeydown = (event: KeyboardEvent) => {
+    if (isSingleLineAutoGrow.value && event.key === 'Enter') {
+      event.preventDefault();
+    }
+    emit('keydown', event);
   };
 
   const handleChange = (event: Event) => {
@@ -463,6 +486,45 @@
     }
   };
 
+  // AutoGrow: висота за вмістом (до maxRows), але не менша за висоту, яку користувач задав вручну
+  const AUTO_GROW_DEFAULT_MAX_ROWS = 6;
+  let autoGrowManualHeight = 0;
+  let autoGrowHeight = 0;
+
+  const calculateAutoGrowHeight = () => {
+    if (!textareaRef.value || !isAutoGrow.value || isResizing.value) return;
+
+    const textarea = textareaRef.value;
+    const style = getComputedStyle(textarea);
+    const lineHeight = parseFloat(style.lineHeight) || 20;
+    const paddings = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+    const maxRows =
+      (typeof props.autoGrow === 'object' && props.autoGrow.maxRows) || AUTO_GROW_DEFAULT_MAX_ROWS;
+    const maxHeight = lineHeight * maxRows + paddings;
+
+    textarea.style.height = 'auto';
+    const contentHeight = textarea.scrollHeight;
+    autoGrowHeight = Math.max(Math.min(contentHeight, maxHeight), autoGrowManualHeight);
+
+    textareaHeight.value = `${autoGrowHeight}px`;
+    textarea.style.height = textareaHeight.value;
+    textarea.style.overflowY = contentHeight > autoGrowHeight ? 'auto' : 'hidden';
+  };
+
+  // Після ручного ресайзу запам'ятовуємо висоту, щоб автопідбір її не скидав
+  const saveAutoGrowManualHeight = () => {
+    if (!textareaRef.value || !isAutoGrow.value) return;
+
+    const textarea = textareaRef.value;
+    const height = parseFloat(textarea.style.height);
+    if (!height || Math.abs(height - autoGrowHeight) < 1) return;
+
+    autoGrowManualHeight = height;
+    autoGrowHeight = height;
+    textareaHeight.value = `${height}px`;
+    textarea.style.overflowY = textarea.scrollHeight > height ? 'auto' : 'hidden';
+  };
+
   // Додаємо обробники для відстеження ручного ресайзу
   const handleMouseDown = (event: MouseEvent) => {
     if (!textareaRef.value) return;
@@ -482,6 +544,7 @@
 
       const handleMouseUp = () => {
         isResizing.value = false;
+        saveAutoGrowManualHeight();
         document.removeEventListener('mouseup', handleMouseUp);
       };
 
@@ -510,7 +573,7 @@
   };
 
   const getInputElement = () => {
-    return inputRef.value || null;
+    return getField() || null;
   };
 
   const getValidationState = () => {
@@ -540,6 +603,10 @@
         nextTick(calculateTextareaHeight);
       }
 
+      if (isAutoGrow.value) {
+        nextTick(calculateAutoGrowHeight);
+      }
+
       // Валідація при зміні modelValue ззовні
       if (props.validateOnInput) {
         validateValue(newValue || '');
@@ -562,6 +629,10 @@
   onMounted(() => {
     if (isTextarea.value && props.autosize) {
       calculateTextareaHeight();
+    }
+
+    if (isAutoGrow.value) {
+      nextTick(calculateAutoGrowHeight);
     }
 
     // Початкова валідація якщо є значення
@@ -638,7 +709,7 @@
         :name="name"
         :placeholder="outlined ? '' : placeholder"
         :required="required"
-        :rows="rows"
+        :rows="isAutoGrow ? 1 : rows"
         :style="{ resize: textareaResize, height: textareaHeight }"
         :tabindex="tabindex"
         :value="modelValue"
@@ -648,7 +719,7 @@
         @click="$emit('click', $event)"
         @focus="handleFocus"
         @input="handleInput"
-        @keydown="$emit('keydown', $event)"
+        @keydown="handleTextareaKeydown"
         @keypress="$emit('keypress', $event)"
         @keyup="$emit('keyup', $event)"
         @mousedown="handleMouseDown"

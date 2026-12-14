@@ -10,6 +10,10 @@ export interface VtInputAutosizeConfig {
   maxRows?: number;
 }
 
+export interface VtInputAutoGrowConfig {
+  maxRows?: number;
+}
+
 export interface VtInputValidationResult {
   isValid: boolean;
   errors: string[];
@@ -49,6 +53,9 @@ export interface VtInputProps {
   cols?: number;
   resize?: VtInputResize;
   autosize?: boolean | VtInputAutosizeConfig;
+  // Поле виглядає як звичайний input, але збільшується по висоті для довгого тексту
+  // (для type="text" — однорядковий текст, для type="textarea" — з переносами рядків)
+  autoGrow?: boolean | VtInputAutoGrowConfig;
 
   // Валідація
   required?: boolean;
