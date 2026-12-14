@@ -1,3 +1,10 @@
+## [1.27.15](https://github.com/StepanKhomyn/voiptime-components/compare/v1.27.14...v1.27.15) (2026-12-14)
+
+
+### Bug Fixes
+
+* VOIP-4885. Карта клієнта - Виправити відображення довгого тексту в полях ([b040132](https://github.com/StepanKhomyn/voiptime-components/commit/b04013225797d838ba7a50ee98a12ffd2eb85045))
+
 ## [1.27.14](https://github.com/StepanKhomyn/voiptime-components/compare/v1.27.13...v1.27.14) (2026-12-11)
 
 
