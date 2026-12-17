@@ -1,3 +1,10 @@
+## [1.27.17](https://github.com/StepanKhomyn/voiptime-components/compare/v1.27.16...v1.27.17) (2026-12-17)
+
+
+### Bug Fixes
+
+* change moodal header height ([5f93142](https://github.com/StepanKhomyn/voiptime-components/commit/5f931422d2737c4dfe740c19e74cde14aabad4e0))
+
 ## [1.27.16](https://github.com/StepanKhomyn/voiptime-components/compare/v1.27.15...v1.27.16) (2026-12-14)
 
 
