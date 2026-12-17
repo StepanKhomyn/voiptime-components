@@ -47,9 +47,9 @@
       <div :class="containerClasses" @click.stop>
         <!-- Header -->
         <div v-if="title || showCloseButton" class="vt-modal__header">
-          <h2 v-if="title" class="vt-modal__title">
+          <span v-if="title" class="vt-modal__title">
             {{ title }}
-          </h2>
+          </span>
           <VIcon v-if="showCloseButton" class="vt-modal__close" name="input_close" @click="closeModal" />
         </div>
 
