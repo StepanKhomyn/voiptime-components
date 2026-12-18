@@ -1,3 +1,10 @@
+# [1.29.0](https://github.com/StepanKhomyn/voiptime-components/compare/v1.28.0...v1.29.0) (2026-12-18)
+
+
+### Features
+
+* виправлено накладання ліній звязків на комопненті Flow ([6906cc5](https://github.com/StepanKhomyn/voiptime-components/commit/6906cc545cee08d1a1d1d26d7a5292a5eb621c60))
+
 # [1.28.0](https://github.com/StepanKhomyn/voiptime-components/compare/v1.27.17...v1.28.0) (2026-12-18)
 
 
