@@ -1,3 +1,10 @@
+# [1.28.0](https://github.com/StepanKhomyn/voiptime-components/compare/v1.27.17...v1.28.0) (2026-12-18)
+
+
+### Features
+
+* Додано комопненту Flow ([ecb27c9](https://github.com/StepanKhomyn/voiptime-components/commit/ecb27c9bad756b80bc178bdd61261a59b580fe2e))
+
 ## [1.27.17](https://github.com/StepanKhomyn/voiptime-components/compare/v1.27.16...v1.27.17) (2026-12-17)
 
 
