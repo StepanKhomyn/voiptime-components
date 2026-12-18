@@ -181,6 +181,22 @@ export const translations: Translations = <Translations>{
     [LOCALE_KEYS.WIDGET_GRID_HINT]: 'Перетягніть, щоб перемістити. Стрілки — зсув, Shift+стрілки — розмір, Esc — завершити',
     [LOCALE_KEYS.WIDGET_GRID_EDIT]: 'Змінити розмір і розташування',
     [LOCALE_KEYS.WIDGET_CARD_DOWNLOAD]: 'Завантажити',
+
+    //Flow
+    [LOCALE_KEYS.FLOW_CONNECT]: "Потягніть, щоб з'єднати",
+    [LOCALE_KEYS.FLOW_ZOOM_IN]: 'Збільшити',
+    [LOCALE_KEYS.FLOW_ZOOM_OUT]: 'Зменшити',
+    [LOCALE_KEYS.FLOW_FIT]: 'Показати весь граф',
+    [LOCALE_KEYS.FLOW_LAYOUT]: 'Вирівняти автоматично',
+    [LOCALE_KEYS.FLOW_ERROR_SELF]: "Вузол не можна з'єднати із самим собою",
+    [LOCALE_KEYS.FLOW_ERROR_DUPLICATE]: "Такий зв'язок уже є",
+    [LOCALE_KEYS.FLOW_ERROR_REVERSE]: "Між цими вузлами вже є зв'язок",
+    [LOCALE_KEYS.FLOW_ERROR_NO_INPUT]: "У цей вузол не можна вести зв'язок",
+    [LOCALE_KEYS.FLOW_ERROR_NO_OUTPUT]: "З цього вузла не можна вести зв'язок",
+    [LOCALE_KEYS.FLOW_ERROR_UNKNOWN_NODE]: "Зв'язок веде до неіснуючого вузла",
+    [LOCALE_KEYS.FLOW_ERROR_CUSTOM]: "Ці вузли не можна з'єднати",
+    [LOCALE_KEYS.FLOW_ERROR_DUPLICATE_ID]: 'Вузол з таким id уже є',
+    [LOCALE_KEYS.FLOW_ERROR_UNREACHABLE]: 'До цього вузла не веде жоден шлях від початку',
   },
 
   [LANGUAGES.en]: {
@@ -363,6 +379,22 @@ export const translations: Translations = <Translations>{
     [LOCALE_KEYS.WIDGET_GRID_HINT]: 'Drag to move. Arrows move, Shift+arrows resize, Esc to finish',
     [LOCALE_KEYS.WIDGET_GRID_EDIT]: 'Resize and move',
     [LOCALE_KEYS.WIDGET_CARD_DOWNLOAD]: 'Download',
+
+    //Flow
+    [LOCALE_KEYS.FLOW_CONNECT]: 'Drag to connect',
+    [LOCALE_KEYS.FLOW_ZOOM_IN]: 'Zoom in',
+    [LOCALE_KEYS.FLOW_ZOOM_OUT]: 'Zoom out',
+    [LOCALE_KEYS.FLOW_FIT]: 'Fit to view',
+    [LOCALE_KEYS.FLOW_LAYOUT]: 'Auto layout',
+    [LOCALE_KEYS.FLOW_ERROR_SELF]: 'A node cannot be connected to itself',
+    [LOCALE_KEYS.FLOW_ERROR_DUPLICATE]: 'This connection already exists',
+    [LOCALE_KEYS.FLOW_ERROR_REVERSE]: 'These nodes are already connected',
+    [LOCALE_KEYS.FLOW_ERROR_NO_INPUT]: 'This node does not accept connections',
+    [LOCALE_KEYS.FLOW_ERROR_NO_OUTPUT]: 'This node cannot have outgoing connections',
+    [LOCALE_KEYS.FLOW_ERROR_UNKNOWN_NODE]: 'The connection refers to a missing node',
+    [LOCALE_KEYS.FLOW_ERROR_CUSTOM]: 'These nodes cannot be connected',
+    [LOCALE_KEYS.FLOW_ERROR_DUPLICATE_ID]: 'A node with this id already exists',
+    [LOCALE_KEYS.FLOW_ERROR_UNREACHABLE]: 'This node cannot be reached from the start',
   },
 
   [LANGUAGES.ru]: {
@@ -545,5 +577,21 @@ export const translations: Translations = <Translations>{
     [LOCALE_KEYS.WIDGET_GRID_HINT]: 'Перетащите, чтобы переместить. Стрелки — сдвиг, Shift+стрелки — размер, Esc — завершить',
     [LOCALE_KEYS.WIDGET_GRID_EDIT]: 'Изменить размер и расположение',
     [LOCALE_KEYS.WIDGET_CARD_DOWNLOAD]: 'Скачать',
+
+    //Flow
+    [LOCALE_KEYS.FLOW_CONNECT]: 'Потяните, чтобы соединить',
+    [LOCALE_KEYS.FLOW_ZOOM_IN]: 'Увеличить',
+    [LOCALE_KEYS.FLOW_ZOOM_OUT]: 'Уменьшить',
+    [LOCALE_KEYS.FLOW_FIT]: 'Показать весь граф',
+    [LOCALE_KEYS.FLOW_LAYOUT]: 'Выровнять автоматически',
+    [LOCALE_KEYS.FLOW_ERROR_SELF]: 'Узел нельзя соединить с самим собой',
+    [LOCALE_KEYS.FLOW_ERROR_DUPLICATE]: 'Такая связь уже есть',
+    [LOCALE_KEYS.FLOW_ERROR_REVERSE]: 'Между этими узлами уже есть связь',
+    [LOCALE_KEYS.FLOW_ERROR_NO_INPUT]: 'В этот узел нельзя вести связь',
+    [LOCALE_KEYS.FLOW_ERROR_NO_OUTPUT]: 'Из этого узла нельзя вести связь',
+    [LOCALE_KEYS.FLOW_ERROR_UNKNOWN_NODE]: 'Связь ведёт к несуществующему узлу',
+    [LOCALE_KEYS.FLOW_ERROR_CUSTOM]: 'Эти узлы нельзя соединить',
+    [LOCALE_KEYS.FLOW_ERROR_DUPLICATE_ID]: 'Узел с таким id уже есть',
+    [LOCALE_KEYS.FLOW_ERROR_UNREACHABLE]: 'К этому узлу не ведёт ни один путь от начала',
   },
 };

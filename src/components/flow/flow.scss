@@ -1,0 +1,368 @@
+.vt-flow {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px solid var(--color-gray-5);
+  border-radius: var(--vt-radius-lg, 12px);
+  background-color: var(--color-gray-7);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+
+  &--grid {
+    background-image: radial-gradient(circle, var(--color-gray-4) 1px, transparent 1px);
+    background-size: var(--vt-flow-grid) var(--vt-flow-grid);
+  }
+
+  &--panning {
+    cursor: grabbing;
+  }
+
+  &--connecting,
+  &--connecting * {
+    cursor: crosshair !important;
+  }
+
+  &__world {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    transform-origin: 0 0;
+  }
+
+  // ---------------- Зв'язки ----------------
+  &__edges {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: visible;
+  }
+
+  &__edge {
+    cursor: pointer;
+  }
+
+  &__edge-hit {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 16;
+    pointer-events: stroke;
+  }
+
+  &__edge-line {
+    fill: none;
+    stroke: var(--vt-flow-edge, var(--color-gray-3));
+    stroke-width: 1.5;
+    pointer-events: none;
+  }
+
+  &__edge-arrow {
+    fill: var(--vt-flow-edge, var(--color-gray-3));
+    pointer-events: none;
+  }
+
+  &__edge:hover &__edge-line {
+    stroke-width: 2.5;
+  }
+
+  &__edge.is-dashed &__edge-line {
+    stroke-dasharray: 6 4;
+  }
+
+  &__edge.is-active &__edge-arrow {
+    fill: var(--color-success-main);
+  }
+
+  &__edge.is-active &__edge-line {
+    stroke: var(--color-success-main);
+    stroke-width: 2.5;
+  }
+
+  &__edge.is-error &__edge-arrow {
+    fill: var(--color-danger-main);
+  }
+
+  &__edge.is-error &__edge-line {
+    stroke: var(--color-danger-main);
+  }
+
+  &__edge.is-selected &__edge-arrow {
+    fill: var(--color-primary-main);
+  }
+
+  &__edge.is-selected &__edge-line {
+    stroke: var(--color-primary-main);
+    stroke-width: 2.5;
+  }
+
+  &__edge-draft {
+    fill: none;
+    stroke: var(--color-primary-main);
+    stroke-width: 2;
+    stroke-dasharray: 6 4;
+    pointer-events: none;
+
+    &.is-forbidden {
+      stroke: var(--color-danger-main);
+    }
+  }
+
+  &__label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    width: max-content;
+    max-width: 180px;
+    padding: 3px 8px;
+    box-sizing: border-box;
+    border: 1px solid var(--vt-flow-edge, var(--color-gray-5));
+    border-radius: 8px;
+    background: var(--color-white);
+    color: var(--color-gray-2);
+    font-size: 12px;
+    line-height: 16px;
+    cursor: pointer;
+
+    > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    &.is-active {
+      border-color: var(--color-success-main);
+    }
+
+    &.is-error {
+      border-color: var(--color-danger-main);
+      color: var(--color-danger-main);
+    }
+
+    &.is-selected {
+      border-color: var(--color-primary-main);
+      box-shadow: 0 0 0 2px var(--color-primary-border);
+    }
+  }
+
+  // ---------------- Вузли ----------------
+  &__node {
+    position: absolute;
+    top: 0;
+    left: 0;
+    box-sizing: border-box;
+    border: 1px solid var(--color-gray-5);
+    border-radius: 12px;
+    background: var(--color-white);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
+    cursor: move;
+    outline: none;
+
+    &:hover {
+      box-shadow: 0 4px 12px rgb(0 0 0 / 12%);
+    }
+
+    &.is-locked {
+      cursor: pointer;
+    }
+
+    &.is-dragging {
+      z-index: 2;
+      box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+    }
+
+    &.is-active {
+      border-color: var(--color-success-main);
+      background: var(--color-success-bg);
+    }
+
+    &.is-warning {
+      border-color: var(--color-warning-main);
+    }
+
+    &.is-error {
+      border-color: var(--color-danger-main);
+    }
+
+    &.is-selected,
+    &.is-target,
+    &:focus-visible {
+      border-color: var(--color-primary-main);
+      box-shadow: 0 0 0 3px var(--color-primary-border);
+    }
+  }
+
+  &__node.is-forbidden {
+    border-color: var(--color-danger-main);
+    box-shadow: 0 0 0 3px var(--color-danger-border);
+  }
+
+  &__badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--color-danger-main);
+    color: var(--color-white);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  &__node.is-warning &__badge {
+    background: var(--color-warning-main);
+    color: var(--color-gray-1);
+  }
+
+  &__card {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  &__icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--vt-flow-color, var(--color-primary-main)) 14%, transparent);
+    color: var(--vt-flow-color, var(--color-primary-main));
+  }
+
+  &__text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__subtitle {
+    color: var(--color-gray-3);
+    font-size: 11px;
+    line-height: 14px;
+  }
+
+  &__title {
+    overflow: hidden;
+    color: var(--color-gray-1);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 18px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__description {
+    display: -webkit-box;
+    overflow: hidden;
+    margin-top: 4px;
+    color: var(--color-gray-3);
+    font-size: 12px;
+    line-height: 16px;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  &__port {
+    position: absolute;
+    left: 50%;
+    width: 12px;
+    height: 12px;
+    box-sizing: border-box;
+    border: 2px solid var(--color-gray-4);
+    border-radius: 50%;
+    background: var(--color-white);
+    transform: translateX(-50%);
+
+    &--in {
+      top: -6px;
+      pointer-events: none;
+    }
+
+    &--out {
+      bottom: -6px;
+      cursor: crosshair;
+
+      // Більша зона натискання
+      &::after {
+        position: absolute;
+        inset: -8px;
+        content: '';
+      }
+
+      &:hover {
+        border-color: var(--color-primary-main);
+        background: var(--color-primary-main);
+      }
+    }
+  }
+
+  &--readonly &__port {
+    pointer-events: none;
+  }
+
+  // ---------------- Панелі ----------------
+  &__hint {
+    position: absolute;
+    z-index: 3;
+    max-width: 260px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--color-danger-main);
+    color: var(--color-white);
+    font-size: 12px;
+    line-height: 16px;
+    pointer-events: none;
+    transform: translate(14px, 14px);
+  }
+
+  &__controls {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--color-gray-5);
+    border-radius: 8px;
+    background: var(--color-white);
+
+    button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--color-gray-2);
+      cursor: pointer;
+
+      &:hover,
+      &:focus-visible {
+        background: var(--color-primary-light);
+        outline: none;
+      }
+    }
+  }
+
+  &__panel {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    cursor: default;
+  }
+}

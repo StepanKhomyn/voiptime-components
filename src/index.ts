@@ -49,6 +49,7 @@ import VNavRail from '@/components/nav-rail/VNavRail.vue';
 import VWidgetGrid from '@/components/widget-grid/VWidgetGrid.vue';
 import VWidgetCard from '@/components/widget-card/VWidgetCard.vue';
 import VDonutSummary from '@/components/donut-summary/VDonutSummary.vue';
+import VFlow from '@/components/flow/VFlow.vue';
 
 import './assets/main.scss';
 import { tooltipDirective } from './directives/tooltip/tooltip';
@@ -109,6 +110,7 @@ export {
   VWidgetGrid,
   VWidgetCard,
   VDonutSummary,
+  VFlow,
 };
 
 // ----------------- Експортуємо директиви -----------------
@@ -331,6 +333,27 @@ export type { VWidgetCardProps, VWidgetCardEmits } from './components/widget-car
 export type { VDonutSummaryProps, VDonutSummaryItem, VDonutSummaryLayout } from './components/donut-summary/types';
 export type { ChartSegment } from './components/charts/types';
 
+//Flow
+export type {
+  VFlowProps,
+  VFlowEmits,
+  VFlowNode,
+  VFlowEdge,
+  VFlowPoint,
+  VFlowViewport,
+  VFlowConnection,
+  VFlowSelection,
+  VFlowLayoutOptions,
+  VFlowNodeSlotProps,
+  VFlowRules,
+  VFlowIssue,
+  VFlowIssueCode,
+  VFlowConnectionError,
+  VFlowConnectionErrorCode,
+} from './components/flow/types';
+export { layoutFlow } from './components/flow/layout';
+export { validateFlow, checkConnection as checkFlowConnection } from './components/flow/validation';
+
 // ----------------- Експортуємо константи -----------------
 export { DEFAULT_COLUMN_CONFIG } from './components/table/types';
 export { DropdownContextKey } from './components/dropdown/types';
@@ -422,6 +445,7 @@ const VUIPlugin = {
     app.component(`${prefix}WidgetGrid`, VWidgetGrid);
     app.component(`${prefix}WidgetCard`, VWidgetCard);
     app.component(`${prefix}DonutSummary`, VDonutSummary);
+    app.component(`${prefix}Flow`, VFlow);
 
     // Директиви
     app.directive('tooltip', tooltipDirective);

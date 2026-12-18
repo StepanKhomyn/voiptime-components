@@ -43,6 +43,7 @@
   import DemoAppBar from './DemoAppBar.vue';
   import DemoNavRail from './DemoNavRail.vue';
   import DemoWidgetGrid from './DemoWidgetGrid.vue';
+  import DemoFlow from './DemoFlow.vue';
 
   const searchQuery = ref('');
 
@@ -84,6 +85,7 @@
         { name: 'Chart', icon: '📈', component: DemoChart },
         { name: 'Pagination', icon: '📄', component: DemoPagination },
         { name: 'Widget Grid', icon: '🧩', tag: 'new', component: DemoWidgetGrid },
+        { name: 'Flow', icon: '🔀', tag: 'new', component: DemoFlow },
       ],
     },
     {
