@@ -86,7 +86,7 @@
   import { useFlowGesture } from './composables/useFlowGesture';
   import { useFlowMessages } from './composables/useFlowMessages';
   import { useFlowViewport } from './composables/useFlowViewport';
-  import { edgePath } from './geometry';
+  import { routeEdges } from './geometry';
   import { layoutFlow } from './layout';
   import { validateFlow } from './validation';
   import type {
@@ -151,13 +151,20 @@
 
   // Зв'язок з неіснуючим вузлом намалювати неможливо — про нього повідомляє подія issues
   const edgeItems = computed(() => {
-    const obstacles = [...rects.value.values()];
-    return props.edges.flatMap(edge => {
+    const items = props.edges.flatMap(edge => {
       const source = rects.value.get(edge.source);
       const target = rects.value.get(edge.target);
-      return source && target ? [{ edge, path: edgePath(source, target, obstacles) }] : [];
+      return source && target ? [{ edge, source, target, labelWidth: labelWidth(edge) }] : [];
     });
+    const paths = routeEdges(items, [...rects.value.values()]);
+    return items.map(({ edge }, i) => ({ edge, path: paths[i] }));
   });
+
+  // Оцінка за довжиною тексту (12px, max-width 180px у flow.scss): вимірювати DOM заради місця підпису не варто
+  function labelWidth({ label, backLabel, bidirectional }: VFlowEdge) {
+    const length = Math.max(label?.length ?? 0, bidirectional && backLabel ? backLabel.length + 2 : 0);
+    return length || slots['edge-label'] ? Math.min(180, (length || 20) * 7 + 18) : 0;
+  }
 
   const labelItems = computed(() =>
     edgeItems.value.filter(
