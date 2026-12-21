@@ -1,6 +1,6 @@
 // VOption.vue - виправлена версія
 <script lang="ts" setup>
-  import { computed, inject, onBeforeUnmount, onMounted, useSlots } from 'vue';
+  import { computed, inject, onBeforeUnmount, onMounted, useSlots, watch } from 'vue';
   import type { VtOptionEmits, VtSelectContext, VtSelectOption } from './types';
   import { VtSelectContextKey } from './types';
 
@@ -34,6 +34,15 @@
       const slotContent = slots.default ? () => slots.default!() : null;
       selectContext.registerOption(option.value, slotContent);
     }
+  });
+
+  // Пропси змінились (disabled, label, value) — перереєструємо, інакше VSelect
+  // далі показує знімок, зроблений при монтуванні
+  watch(option, (next, prev) => {
+    if (!selectContext) return;
+    if (next.value !== prev.value) selectContext.unregisterOption(prev.value);
+    const slotContent = slots.default ? () => slots.default!() : null;
+    selectContext.registerOption(next, slotContent);
   });
 
   // Видаляємо опцію при демонтуванні
