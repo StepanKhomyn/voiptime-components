@@ -38,12 +38,22 @@
 
   // Пропси змінились (disabled, label, value) — перереєструємо, інакше VSelect
   // далі показує знімок, зроблений при монтуванні
-  watch(option, (next, prev) => {
-    if (!selectContext) return;
-    if (next.value !== prev.value) selectContext.unregisterOption(prev.value);
-    const slotContent = slots.default ? () => slots.default!() : null;
-    selectContext.registerOption(next, slotContent);
-  });
+  // Стежимо за вмістом, а не за посиланням: value-об'єкт (напр. return-object в AsyncSelect)
+  // створюється заново на кожен рендер. Реєстрація змінює стан VSelect → рендер → новий
+  // об'єкт → знову реєстрація: нескінченний цикл (Maximum recursive updates).
+  const contentKey = (value: unknown) => (value !== null && typeof value === 'object' ? JSON.stringify(value) : value);
+  let registeredValue = props.value;
+
+  watch(
+    () => [contentKey(props.value), props.label, props.disabled || false],
+    ([nextKey], [prevKey]) => {
+      if (!selectContext) return;
+      if (nextKey !== prevKey) selectContext.unregisterOption(registeredValue);
+      registeredValue = props.value;
+      const slotContent = slots.default ? () => slots.default!() : null;
+      selectContext.registerOption(option.value, slotContent);
+    }
+  );
 
   // Видаляємо опцію при демонтуванні
   onBeforeUnmount(() => {
