@@ -44,8 +44,10 @@
   const contentKey = (value: unknown) => (value !== null && typeof value === 'object' ? JSON.stringify(value) : value);
   let registeredValue = props.value;
 
+  // Масив ДЖЕРЕЛ (не getter, що повертає масив): Vue порівнює кожне окремо, а новий
+  // масив з getter-а був би «зміною» на кожен перерахунок — і цикл повернувся б
   watch(
-    () => [contentKey(props.value), props.label, props.disabled || false],
+    [() => contentKey(props.value), () => props.label, () => props.disabled || false],
     ([nextKey], [prevKey]) => {
       if (!selectContext) return;
       if (nextKey !== prevKey) selectContext.unregisterOption(registeredValue);
