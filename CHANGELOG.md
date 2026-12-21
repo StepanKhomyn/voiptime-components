@@ -1,3 +1,10 @@
+## [1.29.1](https://github.com/StepanKhomyn/voiptime-components/compare/v1.29.0...v1.29.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* Виправлено ререндеринг опцій в селекті після їхньої зміни ([39b2f1c](https://github.com/StepanKhomyn/voiptime-components/commit/39b2f1ca80a94ca2738617ee76a455de98edc368))
+
 # [1.29.0](https://github.com/StepanKhomyn/voiptime-components/compare/v1.28.0...v1.29.0) (2026-12-18)
 
 
