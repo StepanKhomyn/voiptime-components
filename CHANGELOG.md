@@ -1,3 +1,10 @@
+## [1.29.3](https://github.com/StepanKhomyn/voiptime-components/compare/v1.29.2...v1.29.3) (2026-12-21)
+
+
+### Bug Fixes
+
+* Виправлено зациклення VSelect 2 ([44c7fa0](https://github.com/StepanKhomyn/voiptime-components/commit/44c7fa0d5830406648fe7c7d3a170d120a4b3a47))
+
 ## [1.29.2](https://github.com/StepanKhomyn/voiptime-components/compare/v1.29.1...v1.29.2) (2026-12-21)
 
 
