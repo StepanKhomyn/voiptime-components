@@ -40,10 +40,17 @@ export interface VConversationProps {
   emptyText?: string;
   /** Другий рядок порожнього стану */
   emptyDescription?: string;
-  /** Кнопка «Копіювати» під відповідями агента */
+  /** Кнопка «Копіювати» під повідомленнями */
   copyable?: boolean;
+  /** Кнопка «Повторити» під останньою відповіддю агента (подія retry) */
+  retryable?: boolean;
   /** Прокручувати донизу при нових повідомленнях (якщо користувач не відгорнув угору) */
   autoScroll?: boolean;
   /** Максимальна ширина колонки повідомлень, px (по центру). 0 — на всю ширину */
   maxWidth?: number;
+}
+
+export interface VConversationEmits {
+  /** Згенерувати останню відповідь ще раз */
+  retry: [message: VConversationMessage, index: number];
 }

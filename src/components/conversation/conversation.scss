@@ -229,13 +229,48 @@
     background: var(--color-gray-6);
   }
 
-  // ── plain: відповідь агента простим текстом на всю ширину ──
+  // ── plain: як у Claude — світла бульбашка користувача, відповідь простим текстом ──
+  &--plain &__inner {
+    gap: 28px;
+    padding: 28px 20px;
+  }
+
   &--plain &__row--assistant {
     max-width: 100%;
   }
 
-  &--plain &__row--assistant &__message {
-    padding-top: 2px;
+  &--plain &__row--user {
+    max-width: 75%;
+  }
+
+  &--plain &__message {
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  &--plain &__row--user &__message {
+    padding: 10px 16px;
+    border-radius: 18px;
+    color: var(--color-gray-0);
+    background: color-mix(in srgb, var(--color-primary-main) 6%, var(--color-gray-7));
+    box-shadow: none;
+  }
+
+  &--plain &__row--user &__footer {
+    min-height: 0;
+    margin-top: -2px;
+  }
+
+  &--plain &__row--user &__actions {
+    margin: 0 -6px 0 0;
+  }
+
+  &--plain &__row--user:not(:hover) &__actions:not(:focus-within) {
+    opacity: 0;
+  }
+
+  &__signature {
+    margin-right: 4px;
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -54,6 +54,8 @@ import VOrb from '@/components/orb/VOrb.vue';
 import VThinking from '@/components/thinking/VThinking.vue';
 import VChatInput from '@/components/chat-input/VChatInput.vue';
 import VConversation from '@/components/conversation/VConversation.vue';
+import VChatHistory from '@/components/chat-history/VChatHistory.vue';
+import VChat from '@/components/chat/VChat.vue';
 
 import './assets/main.scss';
 import { tooltipDirective } from './directives/tooltip/tooltip';
@@ -119,6 +121,8 @@ export {
   VThinking,
   VChatInput,
   VConversation,
+  VChatHistory,
+  VChat,
 };
 
 // ----------------- Експортуємо директиви -----------------
@@ -141,7 +145,15 @@ export type {
   VConversationMessage,
   VConversationRole,
   VConversationVariant,
+  VConversationEmits,
 } from './components/conversation/types';
+export type {
+  VChatHistoryProps,
+  VChatHistoryEmits,
+  VChatHistoryItem,
+  VChatHistoryId,
+} from './components/chat-history/types';
+export type { VChatProps, VChatEmits } from './components/chat/types';
 
 export type { VModalProps, VModalEmits, VModalSize, VModalConfig, VModalInstance } from './components/modal/types';
 
@@ -470,6 +482,8 @@ const VUIPlugin = {
     app.component(`${prefix}Thinking`, VThinking);
     app.component(`${prefix}ChatInput`, VChatInput);
     app.component(`${prefix}Conversation`, VConversation);
+    app.component(`${prefix}ChatHistory`, VChatHistory);
+    app.component(`${prefix}Chat`, VChat);
 
     // Директиви
     app.directive('tooltip', tooltipDirective);

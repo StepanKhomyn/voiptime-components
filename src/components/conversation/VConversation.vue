@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+  import { tooltipDirective as vTooltip } from '@/directives/tooltip/tooltip';
   import { computed, nextTick, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue';
   import VOrb from '@/components/orb/VOrb.vue';
   import VIcon from '@/components/icon/VIcon.vue';
@@ -6,7 +7,7 @@
   import { ORB_COLORS } from '@/components/orb/renderer';
   import { useI18n } from '@/locales/useI18n';
   import { LOCALE_KEYS } from '@/locales/types';
-  import type { VConversationMessage, VConversationProps } from './types';
+  import type { VConversationEmits, VConversationMessage, VConversationProps } from './types';
 
   const props = withDefaults(defineProps<VConversationProps>(), {
     messages: () => [],
@@ -22,16 +23,24 @@
     emptyText: '',
     emptyDescription: '',
     copyable: false,
+    retryable: false,
     autoScroll: true,
     maxWidth: 0,
   });
 
+  const emit = defineEmits<VConversationEmits>();
   const slots = useSlots();
   const { t } = useI18n();
   const scroller = ref<HTMLElement | null>(null);
   const inner = ref<HTMLElement | null>(null);
   const showAvatar = computed(() => props.avatar ?? props.variant === 'bubble');
-  const hasActions = computed(() => props.copyable || !!slots.actions);
+  const hasActions = computed(() => props.copyable || props.retryable || !!slots.actions);
+  // plain (як у Claude): маленька куля-«підпис» під останньою відповіддю — говорить, поки та друкується
+  const signature = computed(() => props.variant === 'plain' && !showAvatar.value);
+  const showFooter = (m: VConversationMessage, i: number) => {
+    if (m.role === 'assistant') return (signature.value && i === lastAssistant.value) || (!m.streaming && (!!m.meta || hasActions.value));
+    return m.role === 'user' && props.copyable && props.variant === 'plain';
+  };
 
   const keyOf = (m: VConversationMessage, i: number) => m.id ?? `i${i}`;
   // ті, що були на старті, не анімуємо — лише нові
@@ -141,17 +150,24 @@
             <div class="vt-conversation__message" :class="{ 'is-streaming': m.streaming }">
               <slot name="message" :message="m" :index="i">{{ m.content }}</slot>
             </div>
-            <div
-              v-if="(m.meta || hasActions) && m.role === 'assistant' && !m.streaming"
-              class="vt-conversation__footer"
-            >
-              <div v-if="hasActions" class="vt-conversation__actions">
+            <div v-if="showFooter(m, i)" class="vt-conversation__footer">
+              <VOrb
+                v-if="signature && m.role === 'assistant' && i === lastAssistant"
+                class="vt-conversation__signature"
+                :size="22"
+                :state="m.streaming ? 'talking' : orbState"
+                :level="m.streaming ? 0.35 : orbLevel"
+                :colors="colors"
+                :glow="false"
+              />
+              <div v-if="hasActions && !m.streaming" class="vt-conversation__actions">
                 <button
                   v-if="copyable"
                   type="button"
                   class="vt-conversation__action"
                   :aria-label="t(copied === keyOf(m, i) ? LOCALE_KEYS.CONVERSATION_COPIED : LOCALE_KEYS.CONVERSATION_COPY)"
-                  :title="t(copied === keyOf(m, i) ? LOCALE_KEYS.CONVERSATION_COPIED : LOCALE_KEYS.CONVERSATION_COPY)"
+                  v-tooltip="t(copied === keyOf(m, i) ? LOCALE_KEYS.CONVERSATION_COPIED : LOCALE_KEYS.CONVERSATION_COPY)"
+                  data-placement="top"
                   @click="copy(m, i)"
                 >
                   <svg v-if="copied === keyOf(m, i)" width="16" height="16" viewBox="0 0 20 20" fill="none">
@@ -159,9 +175,22 @@
                   </svg>
                   <VIcon v-else name="actions_copy" width="16" height="16" />
                 </button>
-                <slot name="actions" :message="m" :index="i" />
+                <template v-if="m.role === 'assistant'">
+                  <button
+                    v-if="retryable && i === lastAssistant"
+                    type="button"
+                    class="vt-conversation__action"
+                    :aria-label="t(LOCALE_KEYS.CONVERSATION_RETRY)"
+                    v-tooltip="t(LOCALE_KEYS.CONVERSATION_RETRY)"
+                    data-placement="top"
+                    @click="emit('retry', m, i)"
+                  >
+                    <VIcon name="arrows_reload" width="16" height="16" />
+                  </button>
+                  <slot name="actions" :message="m" :index="i" />
+                </template>
               </div>
-              <span v-if="m.meta" class="vt-conversation__meta">{{ m.meta }}</span>
+              <span v-if="m.meta && !m.streaming" class="vt-conversation__meta">{{ m.meta }}</span>
             </div>
             <div v-else-if="m.meta && m.role !== 'assistant'" class="vt-conversation__meta">{{ m.meta }}</div>
           </div>
@@ -183,7 +212,8 @@
         type="button"
         class="vt-conversation__down"
         :aria-label="t(LOCALE_KEYS.CONVERSATION_SCROLL_DOWN)"
-        :title="t(LOCALE_KEYS.CONVERSATION_SCROLL_DOWN)"
+        v-tooltip="t(LOCALE_KEYS.CONVERSATION_SCROLL_DOWN)"
+        data-placement="top"
         @click="scrollToBottom()"
       >
         <VIcon name="arrows_down" width="20" height="20" />

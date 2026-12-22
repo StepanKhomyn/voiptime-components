@@ -25,7 +25,8 @@
         { name: 'minLength', type: 'number', default: '1', description: 'Мінімум символів для надсилання' },
         { name: 'maxHeight', type: 'number', default: '200', description: 'Висота, до якої поле росте' },
         { name: 'hint', type: 'string | false', default: 'про клавіші', description: 'Підказка під полем' },
-        { name: 'history', type: 'boolean', default: 'true', description: 'Історія: кнопка зі списком і ↑ / ↓ у полі' },
+        { name: 'history', type: 'boolean', default: 'true', description: 'Історія: ↑ / ↓ у полі гортають надіслане' },
+        { name: 'historyButton', type: 'boolean', default: 'false', description: 'Кнопка зі списком надісланого й пошуком' },
         {
           name: 'v-model:historyItems',
           type: 'string[]',
@@ -45,13 +46,14 @@
   <div class="demo-chat-input">
     <DocSection
       title="Історія"
-      description="Кнопка з годинником — список надісланого з пошуком; ↑ / ↓ у полі гортають попередні повідомлення"
+      description="↑ / ↓ у полі гортають попередні повідомлення; history-button — ще й кнопка зі списком і пошуком"
     >
       <DocPreview>
         <div class="demo-chat-input__col demo-chat-input__col--top">
           <VChatInput
             v-model="draft"
             v-model:history-items="history"
+            history-button
             placeholder="Що змінити або доповнити?"
             @submit="sent.unshift($event)"
           />
@@ -63,7 +65,7 @@
     <DocSection title="Збереження між перезавантаженнями" description="historyKey — історія в localStorage">
       <DocPreview>
         <div class="demo-chat-input__col">
-          <VChatInput history-key="demo-chat-history" placeholder="Надішліть щось і перезавантажте сторінку" />
+          <VChatInput history-key="demo-chat-history" history-button placeholder="Надішліть щось і перезавантажте сторінку" />
         </div>
       </DocPreview>
     </DocSection>

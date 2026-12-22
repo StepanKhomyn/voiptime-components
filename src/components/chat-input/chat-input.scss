@@ -178,6 +178,31 @@
     display: none;
   }
 
+  // ── inline: кнопок зліва немає — поле й «Надіслати» в одному рядку ──
+  &--inline &__container {
+    flex-direction: row;
+    align-items: flex-end;
+    padding: 6px 6px 6px 4px;
+  }
+
+  &--inline &__field {
+    flex: 1;
+    min-height: 44px;
+    padding: 11px 8px 9px 12px;
+  }
+
+  &--inline &__toolbar {
+    display: contents;
+  }
+
+  &--inline &__tools {
+    display: none;
+  }
+
+  &--inline &__actions {
+    padding-bottom: 2px;
+  }
+
   // ── історія ──
   &__history {
     position: absolute;

@@ -48,6 +48,8 @@
   import DemoThinking from './DemoThinking.vue';
   import DemoChatInput from './DemoChatInput.vue';
   import DemoConversation from './DemoConversation.vue';
+  import DemoChatHistory from './DemoChatHistory.vue';
+  import DemoChat from './DemoChat.vue';
 
   const searchQuery = ref('');
 
@@ -95,10 +97,12 @@
     {
       group: 'AI',
       items: [
+        { name: 'AI Chat', icon: '✨', tag: 'new', component: DemoChat },
         { name: 'Orb', icon: '🔮', tag: 'new', component: DemoOrb },
         { name: 'Thinking', icon: '💭', tag: 'new', component: DemoThinking },
         { name: 'Chat Input', icon: '⌨️', tag: 'new', component: DemoChatInput },
         { name: 'Conversation', icon: '💬', tag: 'new', component: DemoConversation },
+        { name: 'Chat History', icon: '🗂️', tag: 'new', component: DemoChatHistory },
       ],
     },
     {

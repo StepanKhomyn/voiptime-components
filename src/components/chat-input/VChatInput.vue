@@ -1,5 +1,6 @@
 <script lang="ts" setup>
-  import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+  import { tooltipDirective as vTooltip } from '@/directives/tooltip/tooltip';
+  import { computed, nextTick, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue';
   import VButton from '@/components/button/VButton.vue';
   import VIcon from '@/components/icon/VIcon.vue';
   import { useI18n } from '@/locales/useI18n';
@@ -20,6 +21,7 @@
     ariaLabel: '',
     compact: false,
     history: true,
+    historyButton: false,
     historyItems: undefined,
     historyKey: '',
     historyLimit: 50,
@@ -45,6 +47,10 @@
       emit('update:modelValue', v);
     },
   });
+
+  const slots = useSlots();
+  // немає кнопок зліва — текст і «Надіслати» в одному рядку, без порожньої панелі під полем
+  const inline = computed(() => !props.compact && !slots.prefix && !(props.history && props.historyButton));
 
   const canSend = computed(
     () => !props.disabled && !props.loading && text.value.trim().length >= Math.max(1, props.minLength),
@@ -218,6 +224,10 @@
   }
 
   onMounted(() => {
+    // історія ззовні ще порожня, а в localStorage щось є — віддаємо збережене
+    if (props.historyItems && !props.historyItems.length && ownItems.value.length) {
+      emit('update:historyItems', ownItems.value);
+    }
     resize();
     if (props.autofocus) focus();
     document.addEventListener('pointerdown', onDocPointer);
@@ -235,6 +245,7 @@
       'vt-chat-input--focused': focused || open,
       'vt-chat-input--disabled': disabled,
       'vt-chat-input--compact': compact,
+      'vt-chat-input--inline': inline,
       'vt-chat-input--ready': canSend,
     }"
   >
@@ -269,7 +280,8 @@
               type="button"
               class="vt-chat-input__history-remove"
               :aria-label="t(LOCALE_KEYS.CHAT_INPUT_HISTORY_REMOVE)"
-              :title="t(LOCALE_KEYS.CHAT_INPUT_HISTORY_REMOVE)"
+              v-tooltip="t(LOCALE_KEYS.CHAT_INPUT_HISTORY_REMOVE)"
+              data-placement="top"
               @click.stop="removeItem(item)"
             >
               <VIcon name="input_close" width="14" height="14" />
@@ -299,14 +311,15 @@
         <div class="vt-chat-input__tools">
           <slot name="prefix" />
           <button
-            v-if="history"
+            v-if="history && historyButton"
             type="button"
             class="vt-chat-input__tool"
             :class="{ 'is-on': open }"
             :disabled="disabled"
             :aria-label="t(LOCALE_KEYS.CHAT_INPUT_HISTORY)"
             :aria-expanded="open"
-            :title="t(LOCALE_KEYS.CHAT_INPUT_HISTORY)"
+            v-tooltip="t(LOCALE_KEYS.CHAT_INPUT_HISTORY)"
+            data-placement="top"
             @click="toggleHistory"
           >
             <VIcon name="client_history" width="18" height="18" />
