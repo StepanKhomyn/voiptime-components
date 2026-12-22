@@ -1,3 +1,10 @@
+## [1.30.1](https://github.com/StepanKhomyn/voiptime-components/compare/v1.30.0...v1.30.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* Виправлено стилізацію АІ Чату ([96e6242](https://github.com/StepanKhomyn/voiptime-components/commit/96e6242dd9f1f6c7d54da7130ff11a89b9e1bfcb))
+
 # [1.30.0](https://github.com/StepanKhomyn/voiptime-components/compare/v1.29.3...v1.30.0) (2026-12-22)
 
 
