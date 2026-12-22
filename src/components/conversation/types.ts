@@ -7,8 +7,8 @@ export interface VConversationMessage {
   id?: string | number;
   role: VConversationRole;
   content: string;
-  /** Дрібний рядок під повідомленням (час, модель, вартість…) */
-  meta?: string;
+  /** Дрібний текст під повідомленням: рядок або кілька частин, що виводяться через «·» (модель, час, вартість…) */
+  meta?: string | string[];
   /** Відповідь ще друкується — в кінці блимає курсор */
   streaming?: boolean;
 }

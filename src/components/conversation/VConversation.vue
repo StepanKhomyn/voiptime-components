@@ -37,8 +37,13 @@
   const hasActions = computed(() => props.copyable || props.retryable || !!slots.actions);
   // plain (як у Claude): маленька куля-«підпис» під останньою відповіддю — говорить, поки та друкується
   const signature = computed(() => props.variant === 'plain' && !showAvatar.value);
+  // meta: рядок або масив частин; порожні частини відкидаємо
+  const metaParts = (m: VConversationMessage) =>
+    (Array.isArray(m.meta) ? m.meta : m.meta ? [m.meta] : []).filter(p => p != null && String(p).trim() !== '');
+  const hasMeta = (m: VConversationMessage) => !!slots.meta || metaParts(m).length > 0;
+
   const showFooter = (m: VConversationMessage, i: number) => {
-    if (m.role === 'assistant') return (signature.value && i === lastAssistant.value) || (!m.streaming && (!!m.meta || hasActions.value));
+    if (m.role === 'assistant') return (signature.value && i === lastAssistant.value) || (!m.streaming && (hasMeta(m) || hasActions.value));
     return m.role === 'user' && props.copyable && props.variant === 'plain';
   };
 
@@ -190,9 +195,18 @@
                   <slot name="actions" :message="m" :index="i" />
                 </template>
               </div>
-              <span v-if="m.meta && !m.streaming" class="vt-conversation__meta">{{ m.meta }}</span>
+              <span v-if="hasMeta(m) && !m.streaming" class="vt-conversation__meta">
+                <slot name="meta" :message="m" :index="i">
+                  <template v-for="(part, k) in metaParts(m)" :key="k">
+                    <span v-if="k" class="vt-conversation__meta-dot" aria-hidden="true">·</span>
+                    <span>{{ part }}</span>
+                  </template>
+                </slot>
+              </span>
             </div>
-            <div v-else-if="m.meta && m.role !== 'assistant'" class="vt-conversation__meta">{{ m.meta }}</div>
+            <div v-else-if="metaParts(m).length && m.role !== 'assistant'" class="vt-conversation__meta">
+              {{ metaParts(m).join(' · ') }}
+            </div>
           </div>
         </div>
 

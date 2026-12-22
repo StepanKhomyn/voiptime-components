@@ -180,6 +180,7 @@
           >
             <template v-if="$slots.message" #message="scope"><slot name="message" v-bind="scope" /></template>
             <template v-if="$slots.actions" #actions="scope"><slot name="actions" v-bind="scope" /></template>
+            <template v-if="$slots.meta" #meta="scope"><slot name="meta" v-bind="scope" /></template>
           </VConversation>
         </div>
 

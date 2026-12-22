@@ -77,7 +77,7 @@
       rows: [
         {
           name: 'messages',
-          type: "{ id?, role: 'user' | 'assistant' | 'error' | 'system', content, meta?, streaming? }[]",
+          type: "{ id?, role: 'user' | 'assistant' | 'error' | 'system', content, meta?: string | string[], streaming? }[]",
           default: '[]',
           description: 'Повідомлення; streaming — в кінці блимає курсор',
         },
@@ -88,7 +88,7 @@
         { name: 'thinking', type: 'boolean', default: 'false', description: 'Індикатор «думаю» в кінці' },
         { name: 'emptyText / emptyDescription', type: 'string', description: 'Порожній стан' },
         { name: 'maxWidth', type: 'number', default: '0', description: 'Ширина колонки по центру' },
-        { name: 'slots', type: 'empty, message, actions, thinking, footer', description: 'Свій вміст' },
+        { name: 'slots', type: 'empty, message, actions, meta, thinking, footer', description: 'Свій вміст; meta — свій текст поруч із діями' },
         { name: 'expose', type: 'scrollToBottom()', description: 'Кнопка «вниз» з’являється сама, якщо відгорнути вгору' },
       ],
     },

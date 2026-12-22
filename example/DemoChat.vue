@@ -26,6 +26,7 @@
           role: 'assistant',
           content:
             'Вітаю! Замовлення ORDER-12345 оформлене 15 березня, зараз воно в дорозі.\n\nОрієнтовна доставка — завтра до 18:00. Хочете, надішлю номер для відстеження в SMS?',
+          meta: ['Claude Sonnet 5.6', '1.4 с', '0.0021 $'],
         },
       ],
     },
@@ -69,7 +70,11 @@
         const tick = () => {
           live.content += (i ? ' ' : '') + words[i++];
           if (i < words.length) timers.push(setTimeout(tick, 35 + Math.random() * 60));
-          else live.streaming = false;
+          else {
+            live.streaming = false;
+            // свій текст під відповіддю: модель, час, вартість
+            live.meta = ['Claude Sonnet 5.6', `${(0.8 + Math.random()).toFixed(1)} с`, `${(0.001 + Math.random() * 0.004).toFixed(4)} $`];
+          }
         };
         tick();
       }, 1200),
@@ -113,7 +118,12 @@
     {
       title: 'VChat',
       rows: [
-        { name: 'messages', type: 'VConversationMessage[]', default: '[]', description: 'Повідомлення відкритого чату' },
+        {
+          name: 'messages',
+          type: 'VConversationMessage[]',
+          default: '[]',
+          description: "Повідомлення; meta: 'текст' або ['модель', 'час', 'вартість'] — під відповіддю через «·»",
+        },
         { name: 'chats', type: 'VChatHistoryItem[]', default: '[]', description: 'Чати для бокової панелі' },
         { name: 'v-model:activeId', type: 'string | number | null', default: 'null', description: 'Відкритий чат; null — новий' },
         { name: 'v-model:sidebarOpen', type: 'boolean', default: 'true', description: 'Панель розгорнута' },
@@ -129,7 +139,7 @@
           type: 'submit, new, select, rename, delete, pin, retry',
           description: 'Новий чат створюйте на першому submit, коли activeId === null',
         },
-        { name: 'slots', type: 'brand, greeting, tools, header-actions, sidebar-footer, message, actions', description: 'Свій вміст' },
+        { name: 'slots', type: 'brand, greeting, tools, header-actions, sidebar-footer, message, actions, meta', description: 'Свій вміст' },
       ],
     },
   ];
