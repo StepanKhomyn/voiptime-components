@@ -1,0 +1,56 @@
+.vt-thinking {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-2);
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  // відблиск біжить по тексту
+  &__label {
+    font-weight: var(--font-weight-medium);
+    background: linear-gradient(
+        90deg,
+        var(--color-primary-main) 35%,
+        var(--color-blue-main, #2e9cdc) 50%,
+        var(--color-primary-main) 65%
+      )
+      0 0 / 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: vt-thinking-shine 1.8s linear infinite;
+  }
+
+  &__hint {
+    font-size: 12px;
+    color: var(--color-gray-3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__label {
+      animation: none;
+      background: none;
+      color: var(--color-primary-main);
+    }
+  }
+}
+
+@keyframes vt-thinking-shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -25% 0;
+  }
+}

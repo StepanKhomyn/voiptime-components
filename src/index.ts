@@ -50,6 +50,10 @@ import VWidgetGrid from '@/components/widget-grid/VWidgetGrid.vue';
 import VWidgetCard from '@/components/widget-card/VWidgetCard.vue';
 import VDonutSummary from '@/components/donut-summary/VDonutSummary.vue';
 import VFlow from '@/components/flow/VFlow.vue';
+import VOrb from '@/components/orb/VOrb.vue';
+import VThinking from '@/components/thinking/VThinking.vue';
+import VChatInput from '@/components/chat-input/VChatInput.vue';
+import VConversation from '@/components/conversation/VConversation.vue';
 
 import './assets/main.scss';
 import { tooltipDirective } from './directives/tooltip/tooltip';
@@ -111,6 +115,10 @@ export {
   VWidgetCard,
   VDonutSummary,
   VFlow,
+  VOrb,
+  VThinking,
+  VChatInput,
+  VConversation,
 };
 
 // ----------------- Експортуємо директиви -----------------
@@ -122,6 +130,18 @@ export type { VButtonProps, VButtonEmits, VButtonType } from './components/butto
 export type { IconName, GroupIconName, IconGroup, LegacyIconName } from './components/icon/icons';
 export { iconGroups } from './components/icon/icons';
 export type { TooltipPlacement } from './directives/tooltip/types';
+
+// AI: куля, «думаю», поле чату, переписка
+export type { VOrbProps, VOrbState, VOrbLevel } from './components/orb/types';
+export { ORB_COLORS, ORB_PRESETS } from './components/orb/renderer';
+export type { VThinkingProps } from './components/thinking/types';
+export type { VChatInputProps, VChatInputEmits, VChatInputSubmitKey } from './components/chat-input/types';
+export type {
+  VConversationProps,
+  VConversationMessage,
+  VConversationRole,
+  VConversationVariant,
+} from './components/conversation/types';
 
 export type { VModalProps, VModalEmits, VModalSize, VModalConfig, VModalInstance } from './components/modal/types';
 
@@ -446,6 +466,10 @@ const VUIPlugin = {
     app.component(`${prefix}WidgetCard`, VWidgetCard);
     app.component(`${prefix}DonutSummary`, VDonutSummary);
     app.component(`${prefix}Flow`, VFlow);
+    app.component(`${prefix}Orb`, VOrb);
+    app.component(`${prefix}Thinking`, VThinking);
+    app.component(`${prefix}ChatInput`, VChatInput);
+    app.component(`${prefix}Conversation`, VConversation);
 
     // Директиви
     app.directive('tooltip', tooltipDirective);

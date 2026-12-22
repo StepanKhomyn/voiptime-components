@@ -44,6 +44,10 @@
   import DemoNavRail from './DemoNavRail.vue';
   import DemoWidgetGrid from './DemoWidgetGrid.vue';
   import DemoFlow from './DemoFlow.vue';
+  import DemoOrb from './DemoOrb.vue';
+  import DemoThinking from './DemoThinking.vue';
+  import DemoChatInput from './DemoChatInput.vue';
+  import DemoConversation from './DemoConversation.vue';
 
   const searchQuery = ref('');
 
@@ -86,6 +90,15 @@
         { name: 'Pagination', icon: '📄', component: DemoPagination },
         { name: 'Widget Grid', icon: '🧩', tag: 'new', component: DemoWidgetGrid },
         { name: 'Flow', icon: '🔀', tag: 'new', component: DemoFlow },
+      ],
+    },
+    {
+      group: 'AI',
+      items: [
+        { name: 'Orb', icon: '🔮', tag: 'new', component: DemoOrb },
+        { name: 'Thinking', icon: '💭', tag: 'new', component: DemoThinking },
+        { name: 'Chat Input', icon: '⌨️', tag: 'new', component: DemoChatInput },
+        { name: 'Conversation', icon: '💬', tag: 'new', component: DemoConversation },
       ],
     },
     {

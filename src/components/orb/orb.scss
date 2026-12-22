@@ -1,0 +1,24 @@
+.vt-orb {
+  --vt-orb-energy: 0;
+  position: relative;
+  display: inline-block;
+  flex: none;
+  border-radius: 50%;
+  vertical-align: middle;
+  // світіння — кругле (box-shadow на колі), а не квадратне
+  transition: box-shadow 0.12s linear;
+
+  &--glow {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--vt-orb-glow-color) 18%, transparent),
+      0 0 calc(4px + 22px * var(--vt-orb-energy)) calc(1px * var(--vt-orb-energy))
+        color-mix(in srgb, var(--vt-orb-glow-color) calc(18% + 50% * var(--vt-orb-energy)), transparent);
+  }
+
+  &__canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+  }
+}
