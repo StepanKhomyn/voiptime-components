@@ -1,3 +1,10 @@
+## [1.30.2](https://github.com/StepanKhomyn/voiptime-components/compare/v1.30.1...v1.30.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* Додано додаткові параметри пропси до АІ Чату ([ef4899f](https://github.com/StepanKhomyn/voiptime-components/commit/ef4899f7ea2f523b1fa3e9eb4a4f03f0daaf6aba))
+
 ## [1.30.1](https://github.com/StepanKhomyn/voiptime-components/compare/v1.30.0...v1.30.1) (2026-12-22)
 
 
