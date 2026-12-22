@@ -1,3 +1,10 @@
+# [1.30.0](https://github.com/StepanKhomyn/voiptime-components/compare/v1.29.3...v1.30.0) (2026-12-22)
+
+
+### Features
+
+* Додано Компоненти для АІ ([99f44da](https://github.com/StepanKhomyn/voiptime-components/commit/99f44da8000c6dae21c40705cc9b894b197dee28))
+
 ## [1.29.3](https://github.com/StepanKhomyn/voiptime-components/compare/v1.29.2...v1.29.3) (2026-12-21)
 
 
