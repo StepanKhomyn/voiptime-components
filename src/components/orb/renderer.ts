@@ -157,3 +157,19 @@ export function drawOrb(
   }
   g.restore();
 }
+
+const SEED_PALETTES = [
+  ['#A8DDF2', '#1F86C6', '#00475A'],
+  ['#9BE3D6', '#1C9C95', '#0B4F5C'],
+  ['#B9D4FA', '#4A7FD6', '#1B2F66'],
+  ['#CFE9B8', '#3FA36B', '#0E4B4A'],
+  ['#D9CCF7', '#7C6BD0', '#2A2A66'],
+  ['#FBD9B0', '#E08A5B', '#5B3350'],
+];
+
+/** Сталі кольори за рядком, напр. id голосу. Палітри й хеш ті самі, що в сервісі AI-агентів (voice-orb.js) */
+export function getOrbColors(seed: string): string[] {
+  let hash = 0;
+  for (const char of seed) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return SEED_PALETTES[hash % SEED_PALETTES.length];
+}

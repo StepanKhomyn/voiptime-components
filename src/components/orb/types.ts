@@ -23,3 +23,33 @@ export interface VOrbProps {
   /** Світіння навколо кулі (сильніше, коли звучить голос) */
   glow?: boolean;
 }
+
+/** Запис: адреса, Blob або функція, що завантажує його в момент натискання */
+export type VOrbPlayerSource = string | Blob | (() => string | Blob | Promise<string | Blob>);
+
+export interface VOrbPlayerProps {
+  /** Що відтворювати. Не задано — кнопка неактивна */
+  src?: VOrbPlayerSource | null;
+  /** Діаметр, px */
+  size?: number;
+  /** Рядок (напр. id голосу), за яким обираються кольори: той самий рядок — ті самі кольори */
+  seed?: string;
+  /** Свої кольори; мають перевагу над seed */
+  colors?: string[];
+  /** Світіння навколо кулі */
+  glow?: boolean;
+  /** Показувати іконку лише під час наведення, фокуса й відтворення */
+  iconOnHover?: boolean;
+  disabled?: boolean;
+  /** Підказки кнопки. Не задано — «Прослухати» / «Зупинити» */
+  playLabel?: string;
+  stopLabel?: string;
+}
+
+export interface VOrbPlayerEmits {
+  play: [];
+  /** Зупинено або запис закінчився */
+  stop: [];
+  /** load — не вдалося завантажити (кинула функція src), play — не вдалося відтворити */
+  error: [error: unknown, stage: 'load' | 'play'];
+}

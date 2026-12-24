@@ -1,6 +1,7 @@
 <script lang="ts" setup>
   import { ref } from 'vue';
   import VOrb from '@/components/orb/VOrb.vue';
+  import VOrbPlayer from '@/components/orb/VOrbPlayer.vue';
   import VButton from '@/components/button/VButton.vue';
   import VSlider from '@/components/slider/VSlider.vue';
   import { ORB_PRESETS } from '@/components/orb/renderer';
@@ -14,6 +15,33 @@
   const volume = ref(0.4);
   // «голос»: гучність коливається довкола обраної
   const level = () => volume.value * (0.55 + 0.45 * Math.abs(Math.sin(performance.now() / 170)));
+
+  // демо-запис: коротка мелодія, зібрана у wav на льоту
+  const voices = ['Олена', 'Софія', 'Марта', 'Тарас'];
+  async function loadSample(index: number) {
+    await new Promise(resolve => setTimeout(resolve, 400));
+    const rate = 8000;
+    const samples = rate * 3;
+    const view = new DataView(new ArrayBuffer(44 + samples));
+    const text = (at: number, s: string) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+    text(0, 'RIFF');
+    view.setUint32(4, 36 + samples, true);
+    text(8, 'WAVEfmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, rate, true);
+    view.setUint32(28, rate, true);
+    view.setUint16(32, 1, true);
+    view.setUint16(34, 8, true);
+    text(36, 'data');
+    view.setUint32(40, samples, true);
+    for (let i = 0; i < samples; i++) {
+      const note = (180 + index * 60) * [1, 1.25, 1.5][Math.floor((i / rate) * 2) % 3];
+      view.setUint8(44 + i, 128 + 24 * Math.sin((2 * Math.PI * note * i) / rate));
+    }
+    return new Blob([view], { type: 'audio/wav' });
+  }
 
   const propsSections: TableSection[] = [
     {
@@ -39,6 +67,20 @@
           description: '2–3 hex: світлий, насичений, акцент. Готові набори — ORB_PRESETS',
         },
         { name: 'glow', type: 'boolean', default: 'true', description: 'Кругле світіння навколо' },
+      ],
+    },
+    {
+      title: 'VOrbPlayer',
+      rows: [
+        { name: 'src', type: 'string | Blob | () => Promise<string | Blob>', default: '—', description: 'Запис або функція, що завантажує його при натисканні' },
+        { name: 'size', type: 'number', default: '32', description: 'Діаметр, px' },
+        { name: 'seed', type: 'string', default: "''", description: 'Напр. id голосу: той самий рядок — ті самі кольори' },
+        { name: 'colors', type: 'string[]', default: '—', description: 'Свої кольори замість seed' },
+        { name: 'glow', type: 'boolean', default: 'false', description: 'Світіння навколо' },
+        { name: 'iconOnHover', type: 'boolean', default: 'false', description: 'Іконка лише при наведенні, фокусі й відтворенні' },
+        { name: 'disabled', type: 'boolean', default: 'false', description: 'Неактивна кнопка' },
+        { name: 'playLabel / stopLabel', type: 'string', default: '«Прослухати» / «Зупинити»', description: 'Підказки' },
+        { name: 'events', type: "play, stop, error(error, 'load' | 'play')", description: 'Одночасно звучить лише один плеєр' },
       ],
     },
   ];
@@ -88,6 +130,17 @@
       <DocPreview>
         <div class="demo-orb__grid demo-orb__grid--end">
           <VOrb v-for="s in [20, 28, 40, 64, 120]" :key="s" :size="s" />
+        </div>
+      </DocPreview>
+    </DocSection>
+
+    <DocSection title="VOrbPlayer" description="Куля-плеєр: прослухати голос. Новий запис зупиняє попередній">
+      <DocPreview :script="`<VOrbPlayer :seed=&quot;voice.id&quot; :src=&quot;() => loadSample(voice.id)&quot; />`">
+        <div class="demo-orb__grid">
+          <div v-for="(name, i) in voices" :key="name" class="demo-orb__cell">
+            <VOrbPlayer :size="48" :seed="name" :src="() => loadSample(i)" />
+            <span>{{ name }}</span>
+          </div>
         </div>
       </DocPreview>
     </DocSection>

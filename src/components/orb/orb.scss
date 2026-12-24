@@ -22,3 +22,42 @@
     border-radius: 50%;
   }
 }
+
+// Куля-плеєр: натискання вмикає й зупиняє запис
+.vt-orb-player {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  line-height: 0;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-main);
+    outline-offset: 2px;
+  }
+
+  &__icon {
+    position: absolute;
+    inset: 0;
+    width: 62%;
+    height: 62%;
+    margin: auto;
+    fill: var(--color-white);
+    filter: drop-shadow(0 0 2px rgb(0 0 0 / 60%));
+    transition: opacity 0.15s ease;
+  }
+
+  &.is-icon-hover:not(.is-active, :hover, :focus-visible) &__icon {
+    opacity: 0;
+  }
+}

@@ -51,6 +51,7 @@ import VWidgetCard from '@/components/widget-card/VWidgetCard.vue';
 import VDonutSummary from '@/components/donut-summary/VDonutSummary.vue';
 import VFlow from '@/components/flow/VFlow.vue';
 import VOrb from '@/components/orb/VOrb.vue';
+import VOrbPlayer from '@/components/orb/VOrbPlayer.vue';
 import VThinking from '@/components/thinking/VThinking.vue';
 import VChatInput from '@/components/chat-input/VChatInput.vue';
 import VConversation from '@/components/conversation/VConversation.vue';
@@ -118,6 +119,7 @@ export {
   VDonutSummary,
   VFlow,
   VOrb,
+  VOrbPlayer,
   VThinking,
   VChatInput,
   VConversation,
@@ -136,8 +138,15 @@ export { iconGroups } from './components/icon/icons';
 export type { TooltipPlacement } from './directives/tooltip/types';
 
 // AI: куля, «думаю», поле чату, переписка
-export type { VOrbProps, VOrbState, VOrbLevel } from './components/orb/types';
-export { ORB_COLORS, ORB_PRESETS } from './components/orb/renderer';
+export type {
+  VOrbProps,
+  VOrbState,
+  VOrbLevel,
+  VOrbPlayerProps,
+  VOrbPlayerEmits,
+  VOrbPlayerSource,
+} from './components/orb/types';
+export { ORB_COLORS, ORB_PRESETS, getOrbColors } from './components/orb/renderer';
 export type { VThinkingProps } from './components/thinking/types';
 export type { VChatFile, VChatUploadProps } from './components/chat-files/types';
 export type { VChatInputProps, VChatInputEmits, VChatInputSubmitKey } from './components/chat-input/types';
@@ -480,6 +489,7 @@ const VUIPlugin = {
     app.component(`${prefix}DonutSummary`, VDonutSummary);
     app.component(`${prefix}Flow`, VFlow);
     app.component(`${prefix}Orb`, VOrb);
+    app.component(`${prefix}OrbPlayer`, VOrbPlayer);
     app.component(`${prefix}Thinking`, VThinking);
     app.component(`${prefix}ChatInput`, VChatInput);
     app.component(`${prefix}Conversation`, VConversation);
