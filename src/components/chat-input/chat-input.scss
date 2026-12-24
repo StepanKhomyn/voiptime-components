@@ -60,6 +60,15 @@
     }
   }
 
+  // прикріплені файли — окремим рядком над текстом
+  &__files {
+    flex: 0 0 100%;
+    order: -2;
+    box-sizing: border-box;
+    padding: 4px 4px 6px;
+    cursor: default;
+  }
+
   &__toolbar {
     display: flex;
     align-items: center;
@@ -140,6 +149,12 @@
       0 4px 16px -6px rgba(16, 24, 40, 0.1);
   }
 
+  &--dragging &__container {
+    border-style: dashed;
+    border-color: var(--color-primary-main);
+    background-color: var(--color-primary-bg);
+  }
+
   &--disabled &__container {
     border-color: var(--color-gray-5);
     background-color: var(--color-gray-7);
@@ -153,7 +168,7 @@
   }
 
   &--compact &__container {
-    flex-direction: row;
+    flex-flow: row wrap;
     align-items: flex-end;
     padding: 4px;
   }
@@ -178,9 +193,9 @@
     display: none;
   }
 
-  // ── inline: кнопок зліва немає — поле й «Надіслати» в одному рядку ──
+  // ── inline: зліва щонайбільше скріпка — вона, поле й «Надіслати» в одному рядку ──
   &--inline &__container {
-    flex-direction: row;
+    flex-flow: row wrap;
     align-items: flex-end;
     padding: 6px 6px 6px 4px;
   }
@@ -196,6 +211,12 @@
   }
 
   &--inline &__tools {
+    order: -1;
+    height: 44px;
+    padding-left: 2px;
+  }
+
+  &--inline &__tools:empty {
     display: none;
   }
 

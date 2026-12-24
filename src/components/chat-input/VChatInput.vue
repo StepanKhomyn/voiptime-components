@@ -2,9 +2,13 @@
   import { tooltipDirective as vTooltip } from '@/directives/tooltip/tooltip';
   import { computed, nextTick, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue';
   import VButton from '@/components/button/VButton.vue';
+  import VChatFiles from '@/components/chat-files/VChatFiles.vue';
   import VIcon from '@/components/icon/VIcon.vue';
   import { useI18n } from '@/locales/useI18n';
   import { LOCALE_KEYS } from '@/locales/types';
+  import { VMessage } from '@/components/message/message-plugin';
+  import { FileValidator } from '@/components/upload/types';
+  import type { VChatFile } from '@/components/chat-files/types';
   import type { VChatInputEmits, VChatInputProps } from './types';
 
   const props = withDefaults(defineProps<VChatInputProps>(), {
@@ -25,6 +29,12 @@
     historyItems: undefined,
     historyKey: '',
     historyLimit: 50,
+    upload: undefined,
+    files: undefined,
+    accept: undefined,
+    maxSize: 0,
+    maxFiles: 0,
+    attachHint: '',
   });
   const emit = defineEmits<VChatInputEmits>();
   const { t } = useI18n();
@@ -49,11 +59,97 @@
   });
 
   const slots = useSlots();
-  // немає кнопок зліва — текст і «Надіслати» в одному рядку, без порожньої панелі під полем
+  // немає своїх кнопок зліва — скріпка, текст і «Надіслати» в одному рядку, без порожньої панелі під полем
   const inline = computed(() => !props.compact && !slots.prefix && !(props.history && props.historyButton));
 
+  // ── файли: завантажуються одразу, надсилаються з повідомленням ──
+  const attached = ref<VChatFile[]>(props.files ?? []);
+  const pending = ref<{ key: number; name: string }[]>([]);
+  const picker = ref<HTMLInputElement | null>(null);
+  const dragging = ref(false);
+  let uploadKey = 0;
+  watch(
+    () => props.files,
+    v => {
+      if (v) attached.value = v;
+    },
+  );
+  function setFiles(files: VChatFile[]) {
+    attached.value = files;
+    emit('update:files', files);
+  }
+  function removeFile(file: VChatFile) {
+    setFiles(attached.value.filter(f => f.id !== file.id));
+  }
+  // результат скасованого завантаження відкидаємо
+  function cancelUpload(key: number) {
+    pending.value = pending.value.filter(p => p.key !== key);
+  }
+  function clearFiles() {
+    pending.value = [];
+    if (attached.value.length) setFiles([]);
+  }
+
+  function addFiles(list?: FileList | File[] | null) {
+    if (!props.upload || props.disabled) return;
+    const files = [...(list ?? [])].filter(file => {
+      let error = '';
+      if (props.accept && !FileValidator.validateType(file, props.accept)) {
+        error = t(LOCALE_KEYS.UPLOAD_ERROR_TYPE, { types: props.accept.split(',').join(', ') });
+      } else if (!FileValidator.validateSize(file, props.maxSize)) {
+        error = t(LOCALE_KEYS.UPLOAD_ERROR_SIZE, { size: FileValidator.formatFileSize(props.maxSize) });
+      }
+      if (error) VMessage.warning(error, { title: file.name });
+      return !error;
+    });
+    if (props.maxFiles && attached.value.length + pending.value.length + files.length > props.maxFiles) {
+      VMessage.warning(t(LOCALE_KEYS.CHAT_INPUT_FILES_LIMIT, { count: props.maxFiles }));
+      return;
+    }
+    files.forEach(uploadFile);
+    focus();
+  }
+  async function uploadFile(file: File) {
+    const key = ++uploadKey;
+    const active = () => pending.value.some(p => p.key === key);
+    pending.value = [...pending.value, { key, name: file.name }];
+    try {
+      const uploaded = await props.upload!(file);
+      if (active()) setFiles([...attached.value, uploaded]);
+    } catch (error) {
+      if (active()) emit('upload-error', error, file);
+    } finally {
+      cancelUpload(key);
+    }
+  }
+  function onPick(e: Event) {
+    const el = e.target as HTMLInputElement;
+    addFiles(el.files);
+    el.value = ''; // той самий файл можна обрати ще раз
+  }
+
+  const hasFiles = (e: DragEvent) => !!props.upload && !!e.dataTransfer?.types.includes('Files');
+  function onDragover(e: DragEvent) {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragging.value = !props.disabled;
+  }
+  function onDragleave(e: DragEvent) {
+    if (!(e.currentTarget as Element).contains(e.relatedTarget as Node | null)) dragging.value = false;
+  }
+  function onDrop(e: DragEvent) {
+    dragging.value = false;
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    addFiles(e.dataTransfer?.files);
+  }
+
   const canSend = computed(
-    () => !props.disabled && !props.loading && text.value.trim().length >= Math.max(1, props.minLength),
+    () =>
+      !props.disabled &&
+      !props.loading &&
+      !pending.value.length &&
+      (attached.value.length > 0 || text.value.trim().length >= Math.max(1, props.minLength)),
   );
   const hintText = computed(() => {
     if (props.hint === false) return '';
@@ -191,11 +287,23 @@
   function submit() {
     if (!canSend.value) return;
     const value = text.value.trim();
-    remember(value);
+    if (value) remember(value);
     cursor = -1;
     draft = '';
-    emit('submit', value);
+    send(value);
     if (props.clearOnSubmit) text.value = '';
+  }
+
+  // надіслати цей текст разом із прикріпленими файлами
+  function send(value: string) {
+    if (props.disabled || props.loading || pending.value.length) return;
+    const files = attached.value;
+    if (files.length) setFiles([]);
+    emit('submit', value, files);
+    // батько міг одразу повернути файли (не надіслано) — тоді значення v-model не змінилось і watch мовчить
+    nextTick(() => {
+      if (props.files) attached.value = props.files;
+    });
   }
 
   function onKeydown(e: KeyboardEvent) {
@@ -234,7 +342,7 @@
   });
   onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocPointer));
 
-  defineExpose({ focus, submit, resize, clearHistory: clearItems });
+  defineExpose({ focus, submit, send, resize, clearHistory: clearItems, addFiles, clearFiles });
 </script>
 
 <template>
@@ -247,7 +355,11 @@
       'vt-chat-input--compact': compact,
       'vt-chat-input--inline': inline,
       'vt-chat-input--ready': canSend,
+      'vt-chat-input--dragging': dragging,
     }"
+    @dragover="onDragover"
+    @dragleave="onDragleave"
+    @drop="onDrop"
   >
     <Transition name="vt-chat-input-pop">
       <div v-if="open" class="vt-chat-input__history" @keydown="onListKeydown">
@@ -295,6 +407,15 @@
     </Transition>
 
     <div class="vt-chat-input__container" @click.self="focus">
+      <VChatFiles
+        v-if="attached.length || pending.length"
+        class="vt-chat-input__files"
+        :files="attached"
+        :pending="pending"
+        removable
+        @remove="removeFile"
+        @cancel="cancelUpload"
+      />
       <textarea
         ref="field"
         v-model="text"
@@ -309,6 +430,20 @@
       ></textarea>
       <div class="vt-chat-input__toolbar" @click.self="focus">
         <div class="vt-chat-input__tools">
+          <template v-if="upload">
+            <input ref="picker" type="file" hidden :multiple="maxFiles !== 1" :accept="accept" @change="onPick" />
+            <button
+              type="button"
+              class="vt-chat-input__tool"
+              :disabled="disabled"
+              :aria-label="t(LOCALE_KEYS.CHAT_INPUT_ATTACH)"
+              v-tooltip="attachHint || t(LOCALE_KEYS.CHAT_INPUT_ATTACH)"
+              data-placement="top"
+              @click="picker?.click()"
+            >
+              <VIcon name="message_paper_clip" width="18" height="18" />
+            </button>
+          </template>
           <slot name="prefix" />
           <button
             v-if="history && historyButton"

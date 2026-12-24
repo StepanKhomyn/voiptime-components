@@ -2,6 +2,9 @@
   import { tooltipDirective as vTooltip } from '@/directives/tooltip/tooltip';
   import { computed, nextTick, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue';
   import VOrb from '@/components/orb/VOrb.vue';
+  import VChatFiles from '@/components/chat-files/VChatFiles.vue';
+  import VChatFileViewer from '@/components/chat-files/VChatFileViewer.vue';
+  import type { VChatFile } from '@/components/chat-files/types';
   import VIcon from '@/components/icon/VIcon.vue';
   import VThinking from '@/components/thinking/VThinking.vue';
   import { ORB_COLORS } from '@/components/orb/renderer';
@@ -26,6 +29,7 @@
     retryable: false,
     autoScroll: true,
     maxWidth: 0,
+    preview: undefined,
   });
 
   const emit = defineEmits<VConversationEmits>();
@@ -44,7 +48,7 @@
 
   const showFooter = (m: VConversationMessage, i: number) => {
     if (m.role === 'assistant') return (signature.value && i === lastAssistant.value) || (!m.streaming && (hasMeta(m) || hasActions.value));
-    return m.role === 'user' && props.copyable && props.variant === 'plain';
+    return m.role === 'user' && !!m.content && props.copyable && props.variant === 'plain';
   };
 
   const keyOf = (m: VConversationMessage, i: number) => m.id ?? `i${i}`;
@@ -56,6 +60,13 @@
     for (let i = props.messages.length - 1; i >= 0; i--) if (props.messages[i].role === 'assistant') return i;
     return -1;
   });
+
+  // ── файли: перегляд у вікні або одразу завантаження ──
+  const viewed = ref<{ file: VChatFile; message: VConversationMessage } | null>(null);
+  function openFile(file: VChatFile, message: VConversationMessage) {
+    if (props.preview) viewed.value = { file, message };
+    else emit('download', file, message);
+  }
 
   // ── копіювання ──
   const copied = ref<string | number | null>(null);
@@ -153,6 +164,13 @@
           />
           <div class="vt-conversation__body">
             <div class="vt-conversation__message" :class="{ 'is-streaming': m.streaming }">
+              <VChatFiles
+                v-if="m.files?.length"
+                class="vt-conversation__files"
+                :class="{ 'has-text': m.content }"
+                :files="m.files"
+                @open="file => openFile(file, m)"
+              />
               <slot name="message" :message="m" :index="i">{{ m.content }}</slot>
             </div>
             <div v-if="showFooter(m, i)" class="vt-conversation__footer">
@@ -219,6 +237,16 @@
         <slot name="footer" />
       </div>
     </div>
+
+    <VChatFileViewer
+      v-if="viewed && preview"
+      :file="viewed.file"
+      :files="viewed.message.files ?? []"
+      :load="file => preview!(file, viewed!.message)"
+      @select="file => (viewed = { file, message: viewed!.message })"
+      @download="emit('download', viewed.file, viewed.message)"
+      @close="viewed = null"
+    />
 
     <Transition name="vt-conversation-fab">
       <button

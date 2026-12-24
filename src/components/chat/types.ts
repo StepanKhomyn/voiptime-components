@@ -1,8 +1,9 @@
+import type { VChatFile, VChatUploadProps } from '../chat-files/types';
 import type { VChatHistoryId, VChatHistoryItem } from '../chat-history/types';
 import type { VConversationMessage } from '../conversation/types';
 import type { VOrbLevel, VOrbState } from '../orb/types';
 
-export interface VChatProps {
+export interface VChatProps extends VChatUploadProps {
   /** Повідомлення відкритого чату */
   messages?: VConversationMessage[];
   /** Список чатів для бокової панелі */
@@ -34,6 +35,11 @@ export interface VChatProps {
   historyKey?: string;
   /** Кнопка «Повторити» під останньою відповіддю */
   retryable?: boolean;
+  /**
+   * Перегляд файлу з переписки у вікні: повертає текст або Blob (pdf і зображення показуються як є, Excel — таблицею).
+   * Без preview натискання на файл одразу дає подію download
+   */
+  preview?: (file: VChatFile, message: VConversationMessage) => Promise<string | Blob>;
   /** Поле недоступне */
   disabled?: boolean;
 }
@@ -41,7 +47,13 @@ export interface VChatProps {
 export interface VChatEmits {
   'update:activeId': [id: VChatHistoryId | null];
   'update:sidebarOpen': [open: boolean];
-  submit: [text: string];
+  'update:files': [files: VChatFile[]];
+  /** З файлами текст може бути порожнім. Не вдалося надіслати — поверніть файли через v-model:files */
+  submit: [text: string, files: VChatFile[]];
+  /** Функція upload не змогла завантажити файл */
+  'upload-error': [error: unknown, file: File];
+  /** Завантажити файл з переписки: кнопка в перегляді або, без preview, натискання на файл */
+  download: [file: VChatFile, message: VConversationMessage];
   /** Почати новий чат */
   new: [];
   select: [id: VChatHistoryId];

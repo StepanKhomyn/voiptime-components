@@ -139,6 +139,7 @@ export type { TooltipPlacement } from './directives/tooltip/types';
 export type { VOrbProps, VOrbState, VOrbLevel } from './components/orb/types';
 export { ORB_COLORS, ORB_PRESETS } from './components/orb/renderer';
 export type { VThinkingProps } from './components/thinking/types';
+export type { VChatFile, VChatUploadProps } from './components/chat-files/types';
 export type { VChatInputProps, VChatInputEmits, VChatInputSubmitKey } from './components/chat-input/types';
 export type {
   VConversationProps,

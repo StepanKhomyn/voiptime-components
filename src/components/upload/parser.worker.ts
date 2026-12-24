@@ -12,6 +12,24 @@ interface WorkerMessage {
   returnData: boolean;
 }
 
+/** Таблиця для перегляду: клітинки так, як їх видно у файлі */
+interface GridMessage {
+  id: number;
+  type: 'grid';
+  arrayBuffer: ArrayBuffer;
+  maxRows: number;
+  maxCols: number;
+}
+
+/** Текстові частини docx (це zip з XML) */
+interface UnzipMessage {
+  id: number;
+  type: 'unzip';
+  arrayBuffer: ArrayBuffer;
+  names: string[];
+  maxBytes: number;
+}
+
 interface SheetParseResult {
   name: string;
   rows: number;
@@ -165,12 +183,45 @@ class WorkerFileParser {
   }
 }
 
+function readGrid({ arrayBuffer, maxRows, maxCols }: GridMessage) {
+  const workbook = XLSX.read(arrayBuffer, { type: 'array', sheetRows: maxRows });
+  return workbook.SheetNames.filter((_, i) => !workbook.Workbook?.Sheets?.[i]?.Hidden).map(name => {
+    const sheet = workbook.Sheets[name];
+    if (!sheet?.['!ref']) return { name, rows: [], rowCount: 0, colCount: 0 };
+    // !fullref — справжній розмір аркуша, якщо sheetRows його обрізав
+    const full = XLSX.utils.decode_range(sheet['!fullref'] || sheet['!ref']);
+    const range = {
+      s: { r: 0, c: 0 },
+      e: { r: Math.min(full.e.r, maxRows - 1), c: Math.min(full.e.c, maxCols - 1) },
+    };
+    const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: false, defval: '', blankrows: true, range });
+    return { name, rows: rows.map(row => row.map(String)), rowCount: full.e.r + 1, colCount: full.e.c + 1 };
+  });
+}
+
+function unzip({ arrayBuffer, names, maxBytes }: UnzipMessage) {
+  const archive = XLSX.CFB.read(new Uint8Array(arrayBuffer), { type: 'array' });
+  const result: Record<string, string> = {};
+  names.forEach(name => {
+    const content = XLSX.CFB.find(archive, `/${name}`)?.content;
+    if (!content) return;
+    if (content.length > maxBytes) throw new Error('File is too large');
+    result[name] = new TextDecoder().decode(new Uint8Array(content));
+  });
+  return result;
+}
+
 // Обробка повідомлень від основного потоку
-self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
-  const { id, type, file, maxRows, returnData } = e.data;
+self.onmessage = async (e: MessageEvent<WorkerMessage | GridMessage | UnzipMessage>) => {
+  const { id } = e.data;
 
   try {
-    if (type === 'parse') {
+    if (e.data.type === 'grid') {
+      self.postMessage({ id, type: 'success', result: readGrid(e.data) });
+    } else if (e.data.type === 'unzip') {
+      self.postMessage({ id, type: 'success', result: unzip(e.data) });
+    } else if (e.data.type === 'parse') {
+      const { file, maxRows, returnData } = e.data;
       const result = await WorkerFileParser.parseFile(file.name, file.arrayBuffer, maxRows, returnData);
 
       self.postMessage({

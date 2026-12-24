@@ -1,7 +1,9 @@
+import type { VChatFile, VChatUploadProps } from '../chat-files/types';
+
 /** Якою клавішею надсилати: enter — Enter (Shift+Enter — новий рядок), ctrl-enter — Ctrl/⌘+Enter */
 export type VChatInputSubmitKey = 'enter' | 'ctrl-enter';
 
-export interface VChatInputProps {
+export interface VChatInputProps extends VChatUploadProps {
   /** Текст (v-model) */
   modelValue?: string;
   placeholder?: string;
@@ -39,5 +41,9 @@ export interface VChatInputProps {
 export interface VChatInputEmits {
   'update:modelValue': [value: string];
   'update:historyItems': [items: string[]];
-  submit: [text: string];
+  'update:files': [files: VChatFile[]];
+  /** З файлами текст може бути порожнім */
+  submit: [text: string, files: VChatFile[]];
+  /** Функція upload не змогла завантажити файл */
+  'upload-error': [error: unknown, file: File];
 }

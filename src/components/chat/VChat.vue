@@ -30,7 +30,14 @@
     maxWidth: 720,
     historyKey: '',
     retryable: true,
+    preview: undefined,
     disabled: false,
+    upload: undefined,
+    files: undefined,
+    accept: undefined,
+    maxSize: 0,
+    maxFiles: 0,
+    attachHint: '',
   });
   const emit = defineEmits<VChatEmits>();
   const { t } = useI18n();
@@ -68,25 +75,54 @@
     if (narrow()) toggleSidebar(false);
     nextTick(() => input.value?.focus());
   }
+  let selected: VChatHistoryId | null = null;
   function select(id: VChatHistoryId) {
+    selected = id;
     emit('update:activeId', id);
     emit('select', id);
     if (narrow()) toggleSidebar(false);
   }
-  function submit(text: string) {
-    emit('submit', text);
-  }
-  // новий чат — одразу в поле
   watch(
     () => props.activeId,
-    () => nextTick(() => input.value?.focus()),
+    (id, before) => {
+      // файли — для чату, у якому їх додали; після першого повідомлення новий чат лише отримує id
+      if (before != null || id === selected) input.value?.clearFiles();
+      selected = null;
+      // новий чат — одразу в поле
+      nextTick(() => input.value?.focus());
+    },
   );
+
+  // файл можна кинути будь-де в чат; кинутий на саме поле обробляє VChatInput
+  const dragging = ref(false);
+  const dragsFiles = (e: DragEvent) => !!props.upload && !!e.dataTransfer?.types.includes('Files');
+  function onDragover(e: DragEvent) {
+    if (!dragsFiles(e)) return;
+    e.preventDefault();
+    dragging.value = !props.disabled;
+  }
+  function onDragleave(e: DragEvent) {
+    if (!root.value?.contains(e.relatedTarget as Node | null)) dragging.value = false;
+  }
+  function onDrop(e: DragEvent) {
+    dragging.value = false;
+    if (e.defaultPrevented || !dragsFiles(e)) return;
+    e.preventDefault();
+    input.value?.addFiles(e.dataTransfer?.files);
+  }
 
   defineExpose({ focus: () => input.value?.focus(), toggleSidebar });
 </script>
 
 <template>
-  <div ref="root" class="vt-chat" :class="{ 'vt-chat--sidebar': sidebar && open, 'vt-chat--started': started }">
+  <div
+    ref="root"
+    class="vt-chat"
+    :class="{ 'vt-chat--sidebar': sidebar && open, 'vt-chat--started': started }"
+    @dragover="onDragover"
+    @dragleave="onDragleave"
+    @drop="onDrop"
+  >
     <template v-if="sidebar">
       <aside class="vt-chat__sidebar" :aria-hidden="!open">
         <div class="vt-chat__sidebar-inner">
@@ -176,7 +212,9 @@
             :max-width="maxWidth"
             copyable
             :retryable="retryable && !busy"
+            :preview="preview"
             @retry="(m, i) => emit('retry', m, i)"
+            @download="(file, m) => emit('download', file, m)"
           >
             <template v-if="$slots.message" #message="scope"><slot name="message" v-bind="scope" /></template>
             <template v-if="$slots.actions" #actions="scope"><slot name="actions" v-bind="scope" /></template>
@@ -194,7 +232,7 @@
               </h2>
             </div>
             <div v-if="suggestions.length" class="vt-chat__suggestions">
-              <button v-for="s in suggestions" :key="s" type="button" class="vt-chat__suggestion" @click="submit(s)">
+              <button v-for="s in suggestions" :key="s" type="button" class="vt-chat__suggestion" @click="input?.send(s)">
                 {{ s }}
               </button>
             </div>
@@ -206,14 +244,23 @@
       <div class="vt-chat__composer" :style="{ maxWidth: `${maxWidth + 40}px` }">
         <VChatInput
           ref="input"
+          :class="{ 'vt-chat-input--dragging': dragging }"
           :placeholder="placeholder"
           :loading="busy"
           :disabled="disabled"
           v-model:history-items="sent"
           :history-key="historyKey"
           :hint="false"
+          :upload="upload"
+          :files="files"
+          :accept="accept"
+          :max-size="maxSize"
+          :max-files="maxFiles"
+          :attach-hint="attachHint"
           autofocus
-          @submit="submit"
+          @update:files="list => emit('update:files', list)"
+          @upload-error="(error, file) => emit('upload-error', error, file)"
+          @submit="(text, list) => emit('submit', text, list)"
         >
           <template v-if="$slots.tools" #prefix><slot name="tools" /></template>
         </VChatInput>
