@@ -1,3 +1,10 @@
+## [1.30.3](https://github.com/StepanKhomyn/voiptime-components/compare/v1.30.2...v1.30.3) (2026-12-24)
+
+
+### Bug Fixes
+
+* Реалізовано попередінй перегляд файлів в аі чаті ([6170e15](https://github.com/StepanKhomyn/voiptime-components/commit/6170e15eeb7bb9db14567c5c56ee43982ba87d66))
+
 ## [1.30.2](https://github.com/StepanKhomyn/voiptime-components/compare/v1.30.1...v1.30.2) (2026-12-22)
 
 
