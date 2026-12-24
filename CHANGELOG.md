@@ -1,3 +1,10 @@
+## [1.30.4](https://github.com/StepanKhomyn/voiptime-components/compare/v1.30.3...v1.30.4) (2026-12-24)
+
+
+### Bug Fixes
+
+* Додано Vorb Player ([1f17c49](https://github.com/StepanKhomyn/voiptime-components/commit/1f17c499b2375b5c9ff270e6e7a745b8cb24e23c))
+
 ## [1.30.3](https://github.com/StepanKhomyn/voiptime-components/compare/v1.30.2...v1.30.3) (2026-12-24)
 
 
