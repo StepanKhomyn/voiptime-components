@@ -1,3 +1,10 @@
+## [1.30.6](https://github.com/StepanKhomyn/voiptime-components/compare/v1.30.5...v1.30.6) (2026-12-28)
+
+
+### Bug Fixes
+
+* Змінено колір Reserved на #E59700 ([b4e9ab5](https://github.com/StepanKhomyn/voiptime-components/commit/b4e9ab5f612864b53489c8c4d354281b99819ff3)), closes [#E59700](https://github.com/StepanKhomyn/voiptime-components/issues/E59700)
+
 ## [1.30.5](https://github.com/StepanKhomyn/voiptime-components/compare/v1.30.4...v1.30.5) (2026-12-28)
 
 
