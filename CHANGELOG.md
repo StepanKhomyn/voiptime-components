@@ -1,3 +1,10 @@
+## [1.30.7](https://github.com/StepanKhomyn/voiptime-components/compare/v1.30.6...v1.30.7) (2026-12-28)
+
+
+### Bug Fixes
+
+* Додано попередній перегляд ноди дерева (v-flow) ([1188c07](https://github.com/StepanKhomyn/voiptime-components/commit/1188c0782bd47e8d45063ed1d929414d2d191731))
+
 ## [1.30.6](https://github.com/StepanKhomyn/voiptime-components/compare/v1.30.5...v1.30.6) (2026-12-28)
 
 
