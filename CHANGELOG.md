@@ -1,3 +1,10 @@
+## [1.30.5](https://github.com/StepanKhomyn/voiptime-components/compare/v1.30.4...v1.30.5) (2026-12-28)
+
+
+### Bug Fixes
+
+* Змінено колір IN_PROCESS на #E59700 ([92aed77](https://github.com/StepanKhomyn/voiptime-components/commit/92aed7734b5112fc0293b1256c176165a70cfd4d)), closes [#E59700](https://github.com/StepanKhomyn/voiptime-components/issues/E59700)
+
 ## [1.30.4](https://github.com/StepanKhomyn/voiptime-components/compare/v1.30.3...v1.30.4) (2026-12-24)
 
 
