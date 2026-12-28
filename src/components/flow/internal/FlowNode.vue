@@ -41,6 +41,7 @@
       v-if="node.output !== false"
       :title="readonly ? undefined : t(LOCALE_KEYS.FLOW_CONNECT)"
       class="vt-flow__port vt-flow__port--out"
+      @click.stop
       @pointerdown.stop="emit('connect-start', $event)"
     />
   </div>

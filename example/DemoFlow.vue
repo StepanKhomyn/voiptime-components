@@ -1,12 +1,15 @@
 <script lang="ts" setup>
   import { computed, ref } from 'vue';
   import VFlow from '@/components/flow/VFlow.vue';
+  import VFlowDetails from '@/components/flow/VFlowDetails.vue';
+  import { modalManager } from '@/components/modal/plugin';
   import VButton from '@/components/button/VButton.vue';
   import VCheckbox from '@/components/checkbox/VCheckbox.vue';
   import VInput from '@/components/input/VInput.vue';
   import type { IconName } from '@/components/icon/icons';
   import type {
     VFlowConnection,
+    VFlowDetailsItem,
     VFlowEdge,
     VFlowIssue,
     VFlowNode,
@@ -137,6 +140,107 @@
   const pathNodes = nodes.value.map(n => ({ ...n, active: visited.includes(n.id) }));
   const pathEdges = edges.value.map(e => ({ ...e, active: ['e1', 'e2', 'e5'].includes(e.id) }));
 
+  const step = (id: string) => {
+    const { title, subtitle, icon, color } = pathNodes.find(n => n.id === id)!;
+    return { nodeId: id, title: title!, subtitle, icon, color };
+  };
+  const link = (title: string, to: number, hint: string) => {
+    const { title: label, color } = step(visited[to]);
+    return { type: 'link' as const, title, label, color, hint, to };
+  };
+  const details: VFlowDetailsItem[] = [
+    { ...step('start'), sections: [link('Куди пішли далі', 1, 'Одразу, без умови')] },
+    {
+      ...step('qualify'),
+      stats: [
+        { label: 'Початок', value: '0:00' },
+        { label: 'Тривав', value: '9 с' },
+        { label: 'Реплік', value: 2 },
+      ],
+      sections: [
+        link('Звідки перейшли', 0, 'Одразу, без умови'),
+        { type: 'text', title: 'Завдання кроку', text: 'З’ясувати, з чим звертається клієнт, і його номер замовлення' },
+        {
+          type: 'messages',
+          title: 'Що сказали',
+          messages: [
+            { role: 'assistant', text: 'Вітаю! Чим можу допомогти?', meta: 'Агент · 0:00' },
+            { role: 'user', text: 'Де моє замовлення 1024?', meta: 'Абонент · 0:04' },
+          ],
+        },
+        link('Куди пішли далі', 2, 'Умова: Питає про замовлення'),
+      ],
+    },
+    {
+      ...step('order'),
+      stats: [{ label: 'Початок', value: '0:09' }],
+      sections: [
+        link('Звідки перейшли', 1, 'Умова: Питає про замовлення'),
+        {
+          type: 'exchange',
+          title: 'Інструменти',
+          items: [
+            {
+              title: 'find_order',
+              status: 'Помилка',
+              error: true,
+              sent: { title: 'Зібрали й передали', data: '{"number": "1024", "phone": "+380 50 000 00 00"}' },
+              received: { title: 'Отримали', data: 'CRM не відповідає' },
+            },
+          ],
+        },
+        link('Куди пішли далі', 3, 'Інструмент повернув помилку'),
+      ],
+    },
+    {
+      ...step('operator'),
+      sections: [
+        link('Звідки перейшли', 2, 'Інструмент повернув помилку'),
+        { type: 'fields', title: 'Переведення', data: { номер: '+380 44 000 00 00', очікування: '12 с' } },
+      ],
+    },
+  ];
+
+  function openDetails(node: VFlowNode) {
+    const current = visited.indexOf(node.id);
+    const { title, subtitle, icon, color } = node;
+    modalManager.open({
+      component: VFlowDetails,
+      title: 'Крок сценарію',
+      props:
+        current < 0
+          ? { items: [{ title: title!, subtitle, icon, color, notice: 'Розмова сюди не заходила' }] }
+          : { items: details, current },
+    });
+  }
+
+  const detailsCode = `<VFlow :nodes="nodes" :edges="edges" readonly @node-click="open" />
+
+const open = node =>
+  $modal.open({
+    title: 'Крок сценарію',
+    component: VFlowDetails,
+    props: {
+      current: 0, // індекс кроку, з якого почати
+      items: [
+        {
+          nodeId: 'order', title: 'Знайти замовлення', subtitle: 'Інструмент', icon: 'settings', color: '#E08A00',
+          stats: [{ label: 'Початок', value: '0:09' }],
+          sections: [
+            { type: 'text', title: 'Завдання', text: '…' },
+            { type: 'fields', title: 'Дані', data: { номер: 1024 } }, // об'єкт або рядок з JSON
+            { type: 'messages', title: 'Що сказали', messages: [{ role: 'user', text: '…', meta: '0:04' }] },
+            {
+              type: 'exchange', title: 'Інструменти',
+              items: [{ title: 'find_order', status: 'Успіх', sent: { title: 'Передали', data }, received: { title: 'Отримали', data } }],
+            },
+            { type: 'link', title: 'Куди далі', label: 'Оператор', hint: 'Умова: …', to: 1 },
+          ],
+        },
+      ],
+    },
+  });`;
+
   const usageCode = `<script setup>
   import { ref } from 'vue';
   import { VFlow } from 'voiptime-components';
@@ -219,6 +323,11 @@
     {
       title: 'Events',
       rows: [
+        {
+          name: 'node-click',
+          type: '(node) => void',
+          description: 'Клік без перетягування, Enter або пробіл на вузлі',
+        },
         { name: 'connect', type: '({ source, target }) => void', description: 'Користувач з’єднав вузли' },
         {
           name: 'connect-error',
@@ -241,6 +350,28 @@
           description: 'Елемент кинуто на полотно, position — у координатах графа',
         },
         { name: 'viewport-change', type: '({ x, y, zoom }) => void', description: 'Зсув або масштаб змінено' },
+      ],
+    },
+    {
+      title: 'VFlowDetails',
+      rows: [
+        {
+          name: 'items',
+          type: 'VFlowDetailsItem[]',
+          description:
+            'Кроки по черзі: { title, subtitle?, icon?, color?, stats?, notice?, sections?, nodeId?, passLabel? }. Однаковий nodeId — кілька проходів вузла',
+        },
+        {
+          name: 'v-model:current',
+          type: 'number',
+          default: '0',
+          description: 'Індекс показаного кроку. Без v-model компонент гортає сам',
+        },
+        {
+          name: 'sections',
+          type: 'text | fields | messages | exchange | link | custom',
+          description: 'Розділи кроку. custom малює слот #custom="{ section, item }"',
+        },
       ],
     },
     {
@@ -324,8 +455,12 @@
       </div>
     </DocSection>
 
-    <DocSection description="readonly + active: яким шляхом пішла розмова." title="Пройдений шлях">
-      <VFlow :edges="pathEdges" :height="420" :nodes="pathNodes" readonly />
+    <DocSection
+      description="readonly + active: яким шляхом пішла розмова. Клік по вузлу відкриває VFlowDetails."
+      title="Пройдений шлях"
+    >
+      <VFlow :edges="pathEdges" :height="420" :nodes="pathNodes" readonly @node-click="openDetails" />
+      <DocCodeBlock :code="detailsCode" language="vue" />
     </DocSection>
 
     <DocSection title="Використання">

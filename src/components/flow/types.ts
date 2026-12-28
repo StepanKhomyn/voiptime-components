@@ -1,4 +1,5 @@
 import type { IconName } from '../icon/icons';
+import type { VTagColor } from '../tag/types';
 
 export interface VFlowPoint {
   x: number;
@@ -140,6 +141,8 @@ export interface VFlowEmits {
   /** Нові координати після перетягування, стрілок або авторозкладки */
   (e: 'update:nodes', nodes: VFlowNode[]): void;
   (e: 'update:selected', selection: VFlowSelection | null): void;
+  /** Клік (без перетягування), Enter або пробіл на вузлі — напр. відкрити подробиці */
+  (e: 'node-click', node: VFlowNode): void;
   /** Користувач з'єднав вузли. Зв'язок додає застосунок */
   (e: 'connect', connection: VFlowConnection): void;
   /** Користувач відпустив зв'язок на вузлі, з яким з'єднати не можна */
@@ -156,4 +159,92 @@ export interface VFlowEmits {
 export interface VFlowNodeSlotProps {
   node: VFlowNode;
   selected: boolean;
+}
+
+// ---------------- VFlowDetails ----------------
+
+/** Дані: об'єкт або рядок з JSON показуємо таблицею, решту — текстом */
+export interface VFlowDetailsData {
+  title?: string;
+  data?: unknown;
+  emptyText?: string;
+}
+
+export interface VFlowDetailsTextSection {
+  type: 'text';
+  title?: string;
+  text: string;
+}
+
+export interface VFlowDetailsFieldsSection extends VFlowDetailsData {
+  type: 'fields';
+}
+
+export interface VFlowDetailsMessagesSection {
+  type: 'messages';
+  title?: string;
+  /** meta — підпис над реплікою (хто, коли); user — справа */
+  messages: { role: 'user' | 'assistant'; text: string; meta?: string }[];
+}
+
+/** Обмін з інструментом чи API: що передали й що отримали */
+export interface VFlowDetailsExchange {
+  title: string;
+  status?: string;
+  /** За замовчуванням success, а з error — danger */
+  statusColor?: VTagColor;
+  error?: boolean;
+  sent?: VFlowDetailsData;
+  received?: VFlowDetailsData;
+}
+
+export interface VFlowDetailsExchangeSection {
+  type: 'exchange';
+  title?: string;
+  items: VFlowDetailsExchange[];
+}
+
+/** Перехід до іншого елемента: to — його індекс в items */
+export interface VFlowDetailsLinkSection {
+  type: 'link';
+  title?: string;
+  label: string;
+  hint?: string;
+  color?: string;
+  to: number;
+}
+
+/** Вміст малює слот #custom */
+export interface VFlowDetailsCustomSection {
+  type: 'custom';
+  title?: string;
+  data?: any;
+}
+
+export type VFlowDetailsSection =
+  | VFlowDetailsTextSection
+  | VFlowDetailsFieldsSection
+  | VFlowDetailsMessagesSection
+  | VFlowDetailsExchangeSection
+  | VFlowDetailsLinkSection
+  | VFlowDetailsCustomSection;
+
+export interface VFlowDetailsItem {
+  /** Елементи з однаковим nodeId — кілька проходів того самого вузла, між ними є перемикач */
+  nodeId?: string;
+  /** Підпис у перемикачі проходів; без нього — номер */
+  passLabel?: string;
+  title: string;
+  subtitle?: string;
+  icon?: IconName;
+  color?: string;
+  stats?: { label: string; value: string | number }[];
+  /** Повідомлення замість даних або над ними, напр. «Сюди не заходили» */
+  notice?: string;
+  sections?: VFlowDetailsSection[];
+}
+
+export interface VFlowDetailsProps {
+  /** Кроки по черзі: стрілки гортають їх у цьому порядку. Який показано — v-model:current (індекс) */
+  items: VFlowDetailsItem[];
 }

@@ -50,6 +50,7 @@ import VWidgetGrid from '@/components/widget-grid/VWidgetGrid.vue';
 import VWidgetCard from '@/components/widget-card/VWidgetCard.vue';
 import VDonutSummary from '@/components/donut-summary/VDonutSummary.vue';
 import VFlow from '@/components/flow/VFlow.vue';
+import VFlowDetails from '@/components/flow/VFlowDetails.vue';
 import VOrb from '@/components/orb/VOrb.vue';
 import VOrbPlayer from '@/components/orb/VOrbPlayer.vue';
 import VThinking from '@/components/thinking/VThinking.vue';
@@ -118,6 +119,7 @@ export {
   VWidgetCard,
   VDonutSummary,
   VFlow,
+  VFlowDetails,
   VOrb,
   VOrbPlayer,
   VThinking,
@@ -392,6 +394,17 @@ export type {
   VFlowIssueCode,
   VFlowConnectionError,
   VFlowConnectionErrorCode,
+  VFlowDetailsProps,
+  VFlowDetailsItem,
+  VFlowDetailsSection,
+  VFlowDetailsTextSection,
+  VFlowDetailsFieldsSection,
+  VFlowDetailsMessagesSection,
+  VFlowDetailsExchangeSection,
+  VFlowDetailsLinkSection,
+  VFlowDetailsCustomSection,
+  VFlowDetailsExchange,
+  VFlowDetailsData,
 } from './components/flow/types';
 export { layoutFlow } from './components/flow/layout';
 export { validateFlow, checkConnection as checkFlowConnection } from './components/flow/validation';
@@ -488,6 +501,7 @@ const VUIPlugin = {
     app.component(`${prefix}WidgetCard`, VWidgetCard);
     app.component(`${prefix}DonutSummary`, VDonutSummary);
     app.component(`${prefix}Flow`, VFlow);
+    app.component(`${prefix}FlowDetails`, VFlowDetails);
     app.component(`${prefix}Orb`, VOrb);
     app.component(`${prefix}OrbPlayer`, VOrbPlayer);
     app.component(`${prefix}Thinking`, VThinking);

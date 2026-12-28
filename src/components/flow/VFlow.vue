@@ -42,7 +42,10 @@
         :warning="nodeIssue(node.id, 'warning')"
         :width="nodeWidth"
         @connect-start="onConnectStart($event, node)"
+        @click="onNodeClick(node)"
         @focus="onNodeFocus(node.id)"
+        @keydown.enter.self.prevent="emit('node-click', node)"
+        @keydown.space.self.prevent="emit('node-click', node)"
         @pointerdown.stop="onNodePointerDown($event, node)"
         @resize="heights.set(node.id, $event)"
       >
@@ -304,7 +307,14 @@
     );
   }
 
+  // Після перетягування браузер теж надсилає click
+  let dragged = false;
+  function onNodeClick(node: VFlowNode) {
+    if (!dragged) emit('node-click', node);
+  }
+
   function onNodePointerDown(e: PointerEvent, node: VFlowNode) {
+    dragged = false;
     if (e.button !== 0) return;
     select({ type: 'node', id: node.id });
     if (props.readonly || node.draggable === false) return;
@@ -317,6 +327,7 @@
       end: cancelled => {
         const result = dragging.value;
         dragging.value = null;
+        dragged = !!result;
         if (result && !cancelled) moveNode(id, result);
       },
     });
